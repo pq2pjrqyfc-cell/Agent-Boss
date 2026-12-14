@@ -12,7 +12,7 @@ En agent er alt, der udfører en opgave for Mads på egen hånd:
 - **Planlagt opgave** (scheduled task / trigger): kører på et fast tidspunkt med en prompt. Fx EA-1, AR-1.
 - **Subagent** (`.claude/agents/*.md` eller Agent-værktøjet): en hjælper, Boss starter til en delopgave.
 - **Skill-agent**: en rolle, der lever i en skill og bruges, når Mads spørger (fx Buzz, juridisk rådgiver).
-- **Ekstern agent** (v2): kører hos en anden udbyder via Omniroute. Se boss-eksterne-udbydere.
+- **Ekstern agent** (v2): kører hos en anden udbyder (ikke i v1). Se boss-eksterne-udbydere.
 
 Alle har: id, virksomhed, jobbeskrivelse, model, skills, plan og en status i dashboardet.
 

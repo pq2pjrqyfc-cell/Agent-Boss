@@ -39,7 +39,7 @@ Sikkerhed: Boss rører aldrig Mads' mails, filer eller opgaver ud over det, en g
 | boss-ugepakke | Søndagens samling af små rettelser |
 | boss-tvaergaaende | Når en agent skal vejlede en agent i en anden virksomhed |
 | boss-agentdesign | Skriv og forbedr jobbeskrivelser og prompts |
-| boss-eksterne-udbydere | Krog til OpenAI/Gemini via Omniroute (ikke aktiv i v1) |
+| boss-eksterne-udbydere | Krog til eksterne udbydere senere (ikke aktiv i v1) |
 
 Konto-skills, Boss bygger videre på (findes allerede på Mads' konto): **agentboss-overvaagning** og **agentboss-skillvedligehold**. Brug dem; lav ikke dubletter.
 
@@ -56,7 +56,7 @@ Allerede på Mads' konto (brug dem, installer ikke igen):
 - **Caveman**: kort "hulemandssprog". Brug KUN til interne noter mellem agenter for at spare tokens – aldrig i beskeder til Mads. Den er sat til at starte slukket i dette repo (`.caveman/config.json`).
 - **Graphify**: connectoren Graphify til at forstå kodebaser (fx Vielsesguidens repo).
 
-Omniroute (OpenAI/Gemini) sættes op i en separat tråd på Azure. Indtil da: se boss-eksterne-udbydere.
+V1 kører kun på Claude-modeller. Omniroute og Azure er droppet; se boss-eksterne-udbydere, hvis en anden udbyder skal kobles på senere.
 
 ## Dashboardet
 

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Boss</title>
+<meta name="claude:search" content="Et live-kontrolpanel for en Agent Boss, der styrer AI-agenter i flere virksomheder. Øverst vises en pyramide med Boss, virksomhederne og deres agenter, hvad hver agent arbejder på lige nu og hvilken model den bruger. Faner for forbedringsforslag med Godkend og Afvis, efterevalueringer, Sandkasse-tests og en log over fejl og modelvalg.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1412);--ink:light-dark(#10201c,#e8f0ec);--mute:light-dark(#5a6b66,#9db0aa);
+--line:light-dark(#dfe7e3,#22322e);--card:light-dark(#f5f8f6,#13201d);
+--green:#00463c;--green2:#0a5a4d;--lime:#e6f5c8;--coral:#ff6f59;--amber:#f2b134;--ok:#3fbf7f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{background:var(--green);color:#fff;padding:22px 0 30px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bar h1{font-size:clamp(30px,5vw,46px)}
+.sub{color:var(--lime);font-size:15px;margin-top:6px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--lime)}
+.dot{width:10px;height:10px;border-radius:50%;background:#8aa;flex:none}
+.dot.on{background:#7dffb0;box-shadow:0 0 0 4px #7dffb033}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid transparent;background:var(--lime);color:var(--green);font-weight:600}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.no{background:transparent;color:var(--coral);border-color:var(--coral)}
+.btn.yes{background:var(--green);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+/* pyramid */
+.pyr{margin-top:26px;display:grid;gap:18px}
+.boss-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.node{background:#ffffff12;border:1px solid #ffffff2e;border-radius:14px;padding:12px 14px;color:#fff}
+.node.boss{background:var(--lime);color:var(--green);border:0;min-width:min(100%,340px);max-width:420px}
+.node.staff{background:#ffffff0d;max-width:300px}
+.node h3{font-size:20px}
+.node .role{font-size:13px;opacity:.8}
+.node .now{font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:2px 9px;border-radius:99px;background:#00000022;white-space:nowrap}
+.node.boss .chip{background:#00463c1a}
+.stem{height:18px;width:2px;background:#ffffff55;margin:0 auto}
+.cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.co{background:#00000026;border-radius:16px;padding:14px;border-top:4px solid var(--lime)}
+.co h2{font-size:22px;color:#fff}
+.co .desc{font-size:14px;color:var(--lime);margin:2px 0 10px}
+.ag{background:#ffffff10;border-radius:12px;padding:10px 12px;margin-top:8px;color:#fff;cursor:pointer;border:1px solid transparent;text-align:left;width:100%;display:block}
+.ag:hover{border-color:#ffffff40}
+.ag .nm{font-weight:600;display:flex;gap:8px;align-items:center}
+.ag .now{font-size:14px;color:#e9f3ee;margin-top:3px}
+.ag .meta{font-size:13px;color:#b9d2c9;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.st{width:10px;height:10px;border-radius:50%;flex:none;background:#9fb3ad}
+.st.arbejder{background:#7dffb0;animation:pulse 1.6s infinite}
+.st.fejl{background:var(--coral)}.st.venter{background:var(--amber)}.st.pause{background:#6c7d78}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #7dffb033}}
+@media(prefers-reduced-motion:reduce){.st.arbejder{animation:none}}
+.empty{color:var(--lime);font-size:15px;padding:12px 0}
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:4px}
+.tab{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--green)}
+:root[data-theme=dark] .tab[aria-selected=true]{border-color:var(--lime)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--coral);color:#fff;font-size:13px;margin-left:6px;text-align:center}
+main{padding:24px 0 60px}
+section[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:26px}
+.kpi{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-family:"Inter Tight";font-size:34px}
+.kpi span{color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+h2.sec{font-size:26px;margin:0 0 12px}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.item h3{font-size:18px;margin-bottom:4px}
+.item p{margin:4px 0}
+.small{font-size:13px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
+.tag.bedre{background:#3fbf7f22;border-color:#3fbf7f}.tag.vaerre{background:#ff6f5922;border-color:var(--coral)}
+.tag.godkendt{background:var(--green);color:#fff;border:0}.tag.afvist{background:var(--coral);color:#fff;border:0}
+.loglist{list-style:none;margin:0;padding:0}
+.loglist li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.loglist time{color:var(--mute);font-size:13px;padding-top:2px}
+.lv{font-weight:600}.lv.fejl{color:var(--coral)}.lv.advarsel{color:#b37a00}.lv.model{color:var(--green2)}
+:root[data-theme=dark] .lv.model{color:#9fe3c8}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select,textarea{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+textarea{width:100%;min-height:60px}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dlg{padding:20px}
+.dlg dl{display:grid;grid-template-columns:8.5em 1fr;gap:6px 12px;margin:14px 0}
+.dlg dt{color:var(--mute)}
+.dlg dd{margin:0}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="bar">
+   <div>
+    <h1>Agent Boss</h1>
+    <div class="sub" id="headline">Henter dine agenter…</div>
+   </div>
+   <div class="row" style="margin:0">
+    <span class="live"><span class="dot" id="livedot"></span><span id="livetxt">Forbinder</span></span>
+    <span id="deskslot"></span>
+   </div>
+  </div>
+  <div class="pyr" id="pyr" aria-live="polite"></div>
+ </div>
+</header>
+
+<nav class="tabs" aria-label="Faner">
+ <div class="wrap scroll" role="tablist">
+  <button class="tab" role="tab" data-tab="overblik">Overblik</button>
+  <button class="tab" role="tab" data-tab="forslag">Forslag<span class="badge" id="fbadge" hidden></span></button>
+  <button class="tab" role="tab" data-tab="evalueringer">Efterevalueringer</button>
+  <button class="tab" role="tab" data-tab="sandkasse">Sandkasse</button>
+  <button class="tab" role="tab" data-tab="log">Log</button>
+ </div>
+</nav>
+
+<main class="wrap">
+ <section id="overblik">
+  <div class="kpis" id="kpis"></div>
+  <div class="cols">
+   <div>
+    <h2 class="sec">Seneste aktivitet</h2>
+    <ul class="loglist" id="recent"></ul>
+   </div>
+   <div>
+    <h2 class="sec">Venter på dit svar</h2>
+    <div class="list" id="waiting"></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="forslag" hidden>
+  <h2 class="sec">Forbedringsforslag</h2>
+  <p class="small">Boss har testet forslagene i Sandkassen. Intet bliver ændret, før du trykker Godkend. Små rettelser samles i søndagens ugepakke.</p>
+  <div class="filters">
+   <select id="ffilter" aria-label="Vis forslag">
+    <option value="afventer">Afventer dit svar</option>
+    <option value="alle">Alle</option>
+    <option value="godkendt">Godkendte</option>
+    <option value="afvist">Afviste</option>
+   </select>
+  </div>
+  <div class="list" id="flist"></div>
+ </section>
+
+ <section id="evalueringer" hidden>
+  <h2 class="sec">Efterevalueringer</h2>
+  <p class="small">Efter hver opgave skriver Boss, hvad der gik godt, hvad der kunne gøres bedre, hvordan og af hvem.</p>
+  <div class="list" id="elist"></div>
+ </section>
+
+ <section id="sandkasse" hidden>
+  <h2 class="sec">Sandkasse Mode</h2>
+  <p class="small">Her tester Boss nye tilføjelser på en kopi af agenten og måler, om den bliver bedre eller dårligere.</p>
+  <div class="list" id="slist"></div>
+ </section>
+
+ <section id="log" hidden>
+  <h2 class="sec">Log</h2>
+  <div class="filters">
+   <select id="lfilter" aria-label="Filtrér log">
+    <option value="">Alt</option>
+    <option value="fejl">Fejl</option>
+    <option value="advarsel">Advarsler</option>
+    <option value="model">Modelvalg</option>
+    <option value="vejledning">Vejledning på tværs</option>
+    <option value="info">Info</option>
+   </select>
+  </div>
+  <ul class="loglist" id="loglist"></ul>
+ </section>
+
+ <p class="note" id="foot">Siden er privat og opdaterer sig selv, når en agent melder status.</p>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgbody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={cos:[],ags:[],log:[],fs:[],ev:[],sb:[],ready:{}};
+const MODELS={haiku:'Haiku',sonnet:'Sonnet',opus:'Opus'};
+const STAT={arbejder:'Arbejder',klar:'Klar',fejl:'Fejl',venter:'Venter',pause:'Pause'};
+const LV={fejl:'Fejl',advarsel:'Advarsel',model:'Modelvalg',vejledning:'Vejledning',info:'Info'};
+const ms=v=>typeof v==='number'?v:(v&&v.toMillis?v.toMillis():Date.parse(v)||0);
+function ago(v){const t=ms(v);if(!t)return '';const m=Math.round((Date.now()-t)/60000);
+ if(m<1)return 'lige nu';if(m<60)return m+' min siden';const h=Math.round(m/60);if(h<24)return h+' t siden';
+ return new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
+function hhmm(v){const t=ms(v);if(!t)return '';const d=new Date(t);
+ return Date.now()-t<864e5?d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function modelOf(a){return a.modelLaas&&a.modelLaas!=='auto'?a.modelLaas:a.model}
+function statusOf(a){let s=a.status||'klar';
+ if(s==='arbejder'&&Date.now()-ms(a.sidstAktiv)>2*36e5)s='venter';return s}
+
+/* ---------- pyramid ---------- */
+function agentBtn(a){
+ const s=statusOf(a),m=modelOf(a);
+ return `<button class="ag" data-agent="${esc(a.id)}">
+  <span class="nm"><span class="st ${esc(s)}" title="${esc(STAT[s]||s)}"></span>${esc(a.navn||a.id)}</span>
+  <span class="now">${esc(a.nu||(s==='arbejder'?'Arbejder…':'Ingen opgave lige nu'))}${a.trin?' · '+esc(a.trin):''}</span>
+  <span class="meta">${m?`<span>${esc(MODELS[m]||m)}${a.modelLaas&&a.modelLaas!=='auto'?' (låst)':''}</span>`:''}${a.plan?`<span>${esc(a.plan)}</span>`:''}${a.sidstAktiv?`<span>${esc(ago(a.sidstAktiv))}</span>`:''}</span>
+ </button>`}
+function renderPyr(){
+ const el=$('#pyr');
+ if(!S.ready.ags){el.innerHTML='<div class="empty">Henter…</div>';return}
+ const boss=S.ags.find(a=>a.id==='agent-boss')||{id:'agent-boss',navn:'Agent Boss'};
+ const staff=S.ags.filter(a=>a.virksomhed==='boss'&&a.id!=='agent-boss');
+ const cos=[...S.cos].sort((a,b)=>(a.raekkefoelge??99)-(b.raekkefoelge??99)||String(a.navn).localeCompare(b.navn));
+ const known=new Set(cos.map(c=>c.id));
+ const orphans=S.ags.filter(a=>a.virksomhed&&a.virksomhed!=='boss'&&!known.has(a.virksomhed));
+ if(orphans.length)cos.push({id:'_ukendt',navn:'Uden virksomhed',beskrivelse:'Agenter der peger på en virksomhed, som ikke er registreret'});
+ const bs=statusOf(boss),bm=modelOf(boss);
+ let h=`<div class="boss-row">
+  <button class="node boss ag" data-agent="agent-boss" style="color:var(--green)">
+   <span class="role">Øverst i pyramiden</span>
+   <h3 style="display:flex;gap:8px;align-items:center"><span class="st ${esc(bs)}"></span>${esc(boss.navn||'Agent Boss')}</h3>
+   <span class="now" style="display:block">${esc(boss.nu||'Ingen runde i gang')}</span>
+   <span class="chips">${bm?`<span class="chip">${esc(MODELS[bm]||bm)}</span>`:''}${boss.plan?`<span class="chip">${esc(boss.plan)}</span>`:''}${boss.sidstAktiv?`<span class="chip">${esc(ago(boss.sidstAktiv))}</span>`:''}</span>
+  </button>
+  ${staff.map(a=>`<div class="node staff">${agentBtn(a)}</div>`).join('')}
+ </div><div class="stem"></div>`;
+ if(!cos.length)h+='<div class="empty">Ingen virksomheder registreret endnu. Når Boss eller en agent registrerer sig, dukker den op her af sig selv.</div>';
+ h+='<div class="cos">'+cos.map(c=>{
+  const ags=S.ags.filter(a=>c.id==='_ukendt'?orphans.includes(a):a.virksomhed===c.id)
+   .sort((a,b)=>String(a.navn).localeCompare(b.navn));
+  return `<div class="co"><h2>${esc(c.navn||c.id)}</h2><div class="desc">${esc(c.beskrivelse||'')}</div>
+   ${ags.length?ags.map(agentBtn).join(''):'<div class="small" style="color:var(--lime)">Ingen agenter endnu</div>'}</div>`}).join('')+'</div>';
+ el.innerHTML=h;
+ const working=S.ags.filter(a=>statusOf(a)==='arbejder').length,errs=S.ags.filter(a=>statusOf(a)==='fejl').length;
+ $('#headline').textContent=`${S.cos.length} virksomheder · ${S.ags.length} agenter · ${working} arbejder nu`+(errs?` · ${errs} med fejl`:'');
+}
+
+/* ---------- overview ---------- */
+function renderKpis(){
+ const wk=Date.now()-7*864e5;
+ const open=S.fs.filter(f=>(f.status||'afventer')==='afventer').length;
+ const errs=S.log.filter(l=>l.niveau==='fejl'&&ms(l.tid)>wk).length;
+ const evs=S.ev.filter(e=>ms(e.tid)>wk).length;
+ const sb=S.sb.filter(s=>s.status==='koerer').length;
+ const k=[[S.ags.filter(a=>statusOf(a)==='arbejder').length,'agenter arbejder nu'],[open,'forslag venter på dig'],[evs,'efterevalueringer i 7 dage'],[errs,'fejl i 7 dage'],[sb,'tests i Sandkassen nu']];
+ $('#kpis').innerHTML=k.map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
+ const b=$('#fbadge');b.hidden=!open;b.textContent=open;
+}
+function logItem(l){return `<li><time>${esc(hhmm(l.tid))}</time><div><span class="lv ${esc(l.niveau)}">${esc(LV[l.niveau]||l.niveau||'Info')}${l.alvor?' '+esc(l.alvor):''}</span> · <b>${esc(agentName(l.agent))}</b> ${esc(l.tekst)}${l.model?` <span class="small">(${esc(MODELS[l.model]||l.model)}${l.begrundelse?': '+esc(l.begrundelse):''})</span>`:''}</div></li>`}
+function agentName(id){const a=S.ags.find(x=>x.id===id);return a?a.navn:(id||'')}
+function renderRecent(){
+ $('#recent').innerHTML=S.log.slice(0,12).map(logItem).join('')||'<li><span></span><span class="small">Ingen aktivitet endnu.</span></li>';
+ const w=S.fs.filter(f=>(f.status||'afventer')==='afventer').slice(0,4);
+ $('#waiting').innerHTML=w.length?w.map(fItem).join(''):'<p class="small">Intet venter på dig lige nu.</p>';
+}
+
+/* ---------- proposals ---------- */
+const SBR={bedre:'Sandkasse: bedre',vaerre:'Sandkasse: værre',uaendret:'Sandkasse: uændret','ikke-testet':'Ikke testet endnu'};
+function fItem(f){
+ const st=f.status||'afventer';
+ return `<div class="item" data-f="${esc(f.id)}">
+  <h3>${esc(f.titel||'Forslag')}</h3>
+  <div class="small">Til ${esc(agentName(f.agent))} · ${esc(ago(f.tid))}${f.lille?' · lille rettelse (ugepakke)':''}</div>
+  ${f.hvad?`<p><b>Hvad:</b> ${esc(f.hvad)}</p>`:''}
+  ${f.hvorfor?`<p><b>Hvorfor:</b> ${esc(f.hvorfor)}</p>`:''}
+  ${f.maaling?`<p><b>Måling:</b> ${esc(f.maaling)}</p>`:''}
+  <div class="row">
+   ${f.sandkasse?`<span class="tag ${esc(f.sandkasse)}">${esc(SBR[f.sandkasse]||f.sandkasse)}</span>`:''}
+   ${f.anbefaling?`<span class="tag">Boss anbefaler: ${esc(f.anbefaling)}</span>`:''}
+   ${st!=='afventer'?`<span class="tag ${esc(st)}">${esc(st[0].toUpperCase()+st.slice(1))}${f.besvaret?' '+esc(ago(f.besvaret)):''}</span>`:''}
+  </div>
+  ${st==='afventer'?`<textarea placeholder="Kommentar til Boss (valgfri)" aria-label="Kommentar" data-c="${esc(f.id)}"></textarea>
+  <div class="row"><button class="btn yes" data-act="godkendt" data-id="${esc(f.id)}">Godkend</button><button class="btn no" data-act="afvist" data-id="${esc(f.id)}">Afvis</button></div>`:(f.kommentar?`<p class="small">Din kommentar: ${esc(f.kommentar)}</p>`:'')}
+ </div>`}
+function renderF(){
+ const v=$('#ffilter').value;
+ const l=S.fs.filter(f=>v==='alle'||(f.status||'afventer')===v);
+ $('#flist').innerHTML=l.map(fItem).join('')||'<p class="small">Ingen forslag her.</p>';
+}
+async function answer(id,status,btn){
+ if(!db){toast('Ikke forbundet');return}
+ const box=document.querySelector(`[data-c="${CSS.escape(id)}"]`);
+ const data={status,besvaret:Date.now()};if(box&&box.value.trim())data.kommentar=box.value.trim();
+ document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(b=>b.disabled=true);
+ try{await db.doc('forslag/'+id).update(data);toast(status==='godkendt'?'Godkendt. Boss ruller det ud ved næste runde.':'Afvist. Boss lader det være.')}
+ catch(e){console.error(e);toast('Kunne ikke gemme. Prøv igen.');document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(b=>b.disabled=false)}
+}
+
+/* ---------- evaluations, sandbox, log ---------- */
+function renderE(){
+ $('#elist').innerHTML=S.ev.map(e=>`<div class="item"><h3>${esc(e.opgave||'Opgave')}</h3>
+  <div class="small">${esc(agentName(e.agent))} · ${esc(ago(e.tid))}${e.model?' · '+esc(MODELS[e.model]||e.model):''}${e.karakter?' · karakter '+esc(e.karakter)+'/10':''}</div>
+  ${e.gikGodt?`<p><b>Gik godt:</b> ${esc(e.gikGodt)}</p>`:''}
+  ${e.kunneBedre?`<p><b>Kunne gøres bedre:</b> ${esc(e.kunneBedre)}</p>`:''}
+  ${e.hvordan?`<p><b>Hvordan:</b> ${esc(e.hvordan)}</p>`:''}
+  ${e.hvem?`<p><b>Hvem:</b> ${esc(e.hvem)}</p>`:''}
+ </div>`).join('')||'<p class="small">Ingen efterevalueringer endnu. De kommer efter hver opgave.</p>';
+}
+function renderS(){
+ $('#slist').innerHTML=S.sb.map(s=>`<div class="item"><h3>${esc(s.aendring||'Test')}</h3>
+  <div class="small">${esc(agentName(s.agent))} · ${esc(ago(s.tid))} · ${s.status==='koerer'?'Tester nu':'Færdig'}</div>
+  ${s.foer?`<p><b>Før:</b> ${esc(s.foer)}</p>`:''}${s.efter?`<p><b>Efter:</b> ${esc(s.efter)}</p>`:''}
+  ${s.dom?`<p><b>Dom:</b> ${esc(s.dom)}</p>`:''}
+  ${s.resultat?`<div class="row"><span class="tag ${esc(s.resultat)}">${esc(SBR[s.resultat]||s.resultat)}</span></div>`:''}
+ </div>`).join('')||'<p class="small">Ingen tests i Sandkassen endnu.</p>';
+}
+function renderLog(){
+ const v=$('#lfilter').value;
+ $('#loglist').innerHTML=S.log.filter(l=>!v||l.niveau===v).map(logItem).join('')||'<li><span></span><span class="small">Intet i loggen.</span></li>';
+}
+
+/* ---------- agent dialog ---------- */
+function openAgent(id){
+ const a=S.ags.find(x=>x.id===id)||{id,navn:id};
+ const s=statusOf(a);
+ const evs=S.ev.filter(e=>e.agent===id).slice(0,3);
+ $('#dlgbody').innerHTML=`<h2 style="font-size:28px">${esc(a.navn||id)}</h2>
+  <div class="small">${esc(a.rolle||'')}</div>
+  <dl>
+   <dt>Status</dt><dd>${esc(STAT[s]||s)}${a.sidstAktiv?' · '+esc(ago(a.sidstAktiv)):''}</dd>
+   <dt>Arbejder på</dt><dd>${esc(a.nu||'Intet lige nu')}${a.trin?' ('+esc(a.trin)+')':''}</dd>
+   <dt>Model nu</dt><dd>${esc(MODELS[a.model]||a.model||'Ikke meldt')}${a.modelBegrundelse?' · '+esc(a.modelBegrundelse):''}</dd>
+   <dt>Kører</dt><dd>${esc(a.plan||'Når Boss beder om det')}</dd>
+   <dt>Skills</dt><dd>${esc((a.skills||[]).join(', ')||'Ingen registreret')}</dd>
+   ${a.jobbeskrivelse?`<dt>Jobbeskrivelse</dt><dd>${esc(a.jobbeskrivelse)}</dd>`:''}
+  </dl>
+  <label for="lock"><b>Lås model</b></label>
+  <div class="row" style="margin-top:6px"><select id="lock" data-agent="${esc(id)}">
+   ${['auto','haiku','sonnet','opus'].map(m=>`<option value="${m}" ${(a.modelLaas||'auto')===m?'selected':''}>${m==='auto'?'Automatisk (Boss vælger)':MODELS[m]}</option>`).join('')}
+  </select></div>
+  ${evs.length?`<h3 style="margin-top:18px;font-size:18px">Seneste efterevalueringer</h3>`+evs.map(e=>`<p class="small"><b>${esc(e.opgave||'')}</b>: ${esc(e.kunneBedre||e.gikGodt||'')}</p>`).join(''):''}
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dlgclose">Luk</button></div>`;
+ $('#dlg').showModal();
+}
+
+/* ---------- tabs ---------- */
+const TABS=['overblik','forslag','evalueringer','sandkasse','log'];
+function show(t){if(!TABS.includes(t))t='overblik';
+ TABS.forEach(x=>{$('#'+x).hidden=x!==t;document.querySelector(`[data-tab="${x}"]`).setAttribute('aria-selected',x===t)});
+ try{localStorage.setItem('ab-tab',t)}catch(e){}}
+function route(){show(location.hash.slice(1)||(()=>{try{return localStorage.getItem('ab-tab')}catch(e){return null}})()||'overblik')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab]');if(t){location.hash=t.dataset.tab;return}
+ const ag=e.target.closest('[data-agent].ag');if(ag){openAgent(ag.dataset.agent);return}
+ const b=e.target.closest('[data-act]');if(b){answer(b.dataset.id,b.dataset.act,b);return}
+ if(e.target.id==='dlgclose')$('#dlg').close();
+});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='lock'){const id=e.target.dataset.agent,v=e.target.value;
+  if(!db)return toast('Ikke forbundet');
+  try{await db.doc('agenter/'+id).update({modelLaas:v});toast(v==='auto'?'Boss vælger model igen':'Låst til '+MODELS[v])}
+  catch(err){console.error(err);toast('Kunne ikke gemme')}}
+ if(e.target.id==='ffilter')renderF();
+ if(e.target.id==='lfilter')renderLog();
+});
+addEventListener('hashchange',route);
+route();
+renderPyr();renderKpis();renderRecent();renderF();renderE();renderS();renderLog();
+setInterval(()=>{renderPyr();renderRecent()},60000);
+
+/* ---------- live data ---------- */
+let db=null,desk=null,seenF=null,seenErr=null;
+function live(on,txt){$('#livedot').classList.toggle('on',on);$('#livetxt').textContent=txt}
+function sub(q,key,after){
+ q.onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));S.ready[key]=true;live(true,'Live');after()},
+  err=>{console.error(key,err);live(false,'Forbindelse afbrudt')})}
+function notifyNew(){
+ if(!desk?.notification)return;
+ const ids=new Set(S.fs.filter(f=>(f.status||'afventer')==='afventer').map(f=>f.id));
+ if(seenF){for(const id of ids)if(!seenF.has(id)){const f=S.fs.find(x=>x.id===id);desk.notification.show({body:'Nyt forslag fra Boss: '+String(f?.titel||'').slice(0,200)}).catch(()=>{})}}
+ seenF=ids;
+ const errs=new Set(S.log.filter(l=>l.niveau==='fejl'&&/E3|E4/.test(l.alvor||'')).map(l=>l.id));
+ if(seenErr){for(const id of errs)if(!seenErr.has(id)){const l=S.log.find(x=>x.id===id);desk.notification.show({body:'Alvorlig fejl hos '+agentName(l?.agent)+': '+String(l?.tekst||'').slice(0,200)}).catch(()=>{})}}
+ seenErr=errs;
+ desk.app?.dock?.setBadge(ids.size?String(ids.size):'').catch(()=>{});
+}
+(async()=>{
+ const timer=setTimeout(()=>{if(!db)live(false,'Ingen forbindelse endnu')},10000);
+ try{db=await claude.use('db')}catch(e){db=null}
+ clearTimeout(timer);
+ if(!db){live(false,'Log ind for live-data');$('#headline').textContent='Live-data kræver, at du er logget ind på Claude.';S.ready.ags=true;renderPyr();return}
+ sub(db.collection('virksomheder'),'cos',renderPyr);
+ sub(db.collection('agenter'),'ags',()=>{renderPyr();renderKpis()});
+ sub(db.collection('log').orderBy('tid','desc').limit(150),'log',()=>{renderRecent();renderLog();renderKpis();notifyNew()});
+ sub(db.collection('forslag').orderBy('tid','desc').limit(100),'fs',()=>{renderF();renderRecent();renderKpis();notifyNew()});
+ sub(db.collection('evalueringer').orderBy('tid','desc').limit(60),'ev',()=>{renderE();renderKpis()});
+ sub(db.collection('sandkasse').orderBy('tid','desc').limit(40),'sb',()=>{renderS();renderKpis()});
+})();
+
+/* ---------- desktop app ---------- */
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#00463c';x.beginPath();x.roundRect(0,0,256,256,56);x.fill();
+ const dot=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
+ x.strokeStyle='#e6f5c8';x.lineWidth=8;x.beginPath();x.moveTo(128,70);x.lineTo(70,180);x.moveTo(128,70);x.lineTo(128,180);x.moveTo(128,70);x.lineTo(186,180);x.stroke();
+ dot(128,70,30,'#e6f5c8');[70,128,186].forEach(cx=>dot(cx,184,22,'#ffffff'));dot(186,184,10,'#ff6f59');
+ return c.toDataURL('image/png')}
+(async()=>{
+ try{desk=await claude.use('desktop')}catch(e){desk=null}
+ const slot=$('#deskslot');
+ if(desk?.window){
+  desk.app.dock.setIcon(drawIcon()).catch(console.error);
+  const st=await desk.permissions.state('notifications').catch(()=>'unavailable');
+  if(st==='prompt'){const b=document.createElement('button');b.className='btn ghost';b.textContent='Slå notifikationer til';
+   b.onclick=()=>desk.permissions.request(['notifications']).then(r=>{if(r.notifications==='granted'){b.remove();toast('Du får besked ved nye forslag og alvorlige fejl')}}).catch(console.error);slot.append(b)}
+  notifyNew();return}
+ const state=await desk?.install?.state().catch(()=>'unavailable');
+ if(state==='available'||(state==='installed'&&desk.install.open)){
+  const b=document.createElement('button');b.className='btn';b.textContent=state==='installed'?'Åbn app':'Installér som app';
+  b.onclick=()=>desk.install[state==='installed'?'open':'request']().then(r=>{if(r==='installed')b.textContent='Åbn app'}).catch(console.error);
+  slot.append(b)}
+})();
+}
+</script>
+</body>
+</html>

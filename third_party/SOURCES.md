@@ -1,0 +1,19 @@
+# Eksterne skills – kilder og versioner
+
+Hentet 14-12-2026 fra de originale repos, gennemlæst og låst til disse commits.
+Opdatér kun med `scripts/vendor-skills.sh` efter Mads' ja, og læs diffen først.
+
+| Pakke | Kilde | Commit | Licens | Hvad er med |
+|---|---|---|---|---|
+| Ponytail | github.com/DietrichGebert/ponytail | c01848810e99 | MIT | 7 skills (ponytail, -review, -audit, -debt, -gain, -help, -task-to-pr). Pluginets hooks er ikke med (de kører ikke i cloud-tråde). |
+| Matt Pocock engineering | github.com/mattpocock/skills | 665a2d04a818 | MIT | 20 skills fra `skills/engineering`. `code-review` hedder `mp-code-review` her for ikke at støde sammen med den indbyggede /code-review. |
+| Corey Haines marketing | github.com/coreyhaines31/marketingskills | 913b9028f339 | MIT | 46 marketing-skills. Nogle bruger API-nøgler til betalte tjenester; de bruges kun, hvis Mads selv sætter en nøgle op. |
+| Apple Design | github.com/dickwu/apple-design-skill | 244c4464ceac | MIT | Skillen `apple-design` (plugin-udgaven med den kuraterede guide). |
+| Humanizer | github.com/blader/humanizer | a7d8ee075f06 | MIT | Skillen `humanizer`. |
+
+Allerede på Mads' konto, derfor ikke kopieret hertil:
+- **Caveman** (github.com/JuliusBrussee/caveman, Apache-2.0): plugin på kontoen. `.caveman/config.json` sætter den til at starte slukket (`manual`) i dette repo, så Boss ikke skriver hulemandssprog til Mads.
+- **Graphify** (Graphify Labs, Apache-2.0): connector på kontoen.
+
+Licenstekster: `third_party/licenses/`.
+Tjek ved hentning: ingen skjulte instruktioner, ingen kode der sender data ud; hooks i Ponytail og Caveman skriver kun lokale filer (Ponytails webhook er tom som standard).

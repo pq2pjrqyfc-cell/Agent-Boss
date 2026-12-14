@@ -1,0 +1,185 @@
+{
+  "opdateret": "2026-12-14",
+  "dashboard": {
+    "slug": "4492c00b-1310-42a2-a5b3-35603f67300b",
+    "url": "https://claude.ai/artifact/9U8Q5S7jd6F7emkLGXGL7k"
+  },
+  "virksomheder": [
+    {
+      "id": "personlig-assistent",
+      "navn": "Personlig assistent",
+      "beskrivelse": "Mailsortering, eftermiddagstjek og jobstatus",
+      "raekkefoelge": 1
+    },
+    {
+      "id": "ai-radar",
+      "navn": "AI-radar",
+      "beskrivelse": "Ugentligt AI-nyhedsbrev",
+      "raekkefoelge": 2
+    },
+    {
+      "id": "vielsesguiden",
+      "navn": "Vielsesguiden",
+      "beskrivelse": "Vejledning om vielse i Danmark for dansk-filippinske par",
+      "raekkefoelge": 3
+    },
+    {
+      "id": "jobsoegning",
+      "navn": "Jobsøgning",
+      "beskrivelse": "Ansøgninger og joblog",
+      "raekkefoelge": 4
+    }
+  ],
+  "agenter": [
+    {
+      "id": "agent-boss",
+      "navn": "Agent Boss",
+      "virksomhed": null,
+      "type": "planlagt opgave + Claude Code-opsætning",
+      "model": "opus",
+      "plan": "Hver anden dag (tidspunkt afventer Mads' ja)",
+      "skills": [
+        "boss-styring",
+        "boss-modelvalg",
+        "boss-efterevaluering",
+        "boss-sandkasse",
+        "boss-dashboard",
+        "boss-registrering",
+        "boss-runde",
+        "boss-ugepakke",
+        "boss-tvaergaaende",
+        "boss-agentdesign",
+        "agentboss-overvaagning",
+        "agentboss-skillvedligehold"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/agent-boss.md"
+    },
+    {
+      "id": "sandkasse",
+      "navn": "Sandkasse Mode",
+      "virksomhed": "boss",
+      "type": "subagent",
+      "model": "opus",
+      "plan": "Når Boss har et forslag",
+      "skills": [
+        "boss-sandkasse"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/sandkasse.md"
+    },
+    {
+      "id": "overvaagning",
+      "navn": "Overvågning",
+      "virksomhed": "boss",
+      "type": "planlagte opgaver",
+      "model": "sonnet",
+      "plan": "Dagligt 8:15 og 14:30, søn 10:30, man 8:45",
+      "skills": [
+        "agentboss-overvaagning",
+        "agentboss-skillvedligehold"
+      ],
+      "triggerId": "trig_017yfPrZGy7VZmTGnqSQSnAf",
+      "jobbeskrivelse": "agents/jobbeskrivelser/overvaagning.md"
+    },
+    {
+      "id": "ea-1-mailsortering",
+      "navn": "Mailsortering (EA-1)",
+      "virksomhed": "personlig-assistent",
+      "type": "planlagt opgave",
+      "model": "haiku",
+      "plan": "Dagligt 7:45 (slået fra siden 10-12-2026)",
+      "skills": [
+        "mailagent-grundregler",
+        "mailsortering",
+        "model-eskalering"
+      ],
+      "triggerId": "trig_01Qb7WMPGnx4nGxcVS2dXyUs",
+      "jobbeskrivelse": "agents/jobbeskrivelser/ea-1-mailsortering.md"
+    },
+    {
+      "id": "ea-2-eftermiddagstjek",
+      "navn": "Eftermiddagstjek (EA-2)",
+      "virksomhed": "personlig-assistent",
+      "type": "planlagt opgave",
+      "model": "haiku",
+      "plan": "Dagligt 14:00 (ikke fundet blandt planlagte opgaver 14-12-2026)",
+      "skills": [
+        "mailagent-grundregler",
+        "vigtig-mail-tjek"
+      ],
+      "triggerId": "trig_01Vy6ptcWCmbbwha5eWErCym",
+      "jobbeskrivelse": "agents/jobbeskrivelser/ea-2-eftermiddagstjek.md"
+    },
+    {
+      "id": "ea-3-jobstatus",
+      "navn": "Jobstatus (EA-3)",
+      "virksomhed": "personlig-assistent",
+      "type": "planlagt opgave",
+      "model": "haiku",
+      "plan": "Søndag 10:00 (ikke fundet blandt planlagte opgaver 14-12-2026)",
+      "skills": [
+        "mailagent-grundregler",
+        "jobstatus-rapport"
+      ],
+      "triggerId": "trig_015szaub3tq7kv1JWvxGqF3n",
+      "jobbeskrivelse": "agents/jobbeskrivelser/ea-3-jobstatus.md"
+    },
+    {
+      "id": "ar-1-ai-radar",
+      "navn": "AI-radar (AR-1)",
+      "virksomhed": "ai-radar",
+      "type": "planlagt opgave",
+      "model": "sonnet",
+      "plan": "Mandag 7:45",
+      "skills": [
+        "news-researcher-v2",
+        "ai-radar-redaktion"
+      ],
+      "triggerId": "trig_019CGxnGYGvTf6Sooa2KyQyL",
+      "jobbeskrivelse": "agents/jobbeskrivelser/ar-1-ai-radar.md"
+    },
+    {
+      "id": "vg-juridisk",
+      "navn": "Juridisk rådgiver",
+      "virksomhed": "vielsesguiden",
+      "type": "skill-agent",
+      "model": "opus",
+      "plan": "Når Mads spørger",
+      "skills": [
+        "aegteskab-raadgivning",
+        "aegteskab-og-familiesammenfoering",
+        "familiesammenfoering-ekspertpanel"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/vg-juridisk.md"
+    },
+    {
+      "id": "vg-buzz",
+      "navn": "Buzz (økonomi)",
+      "virksomhed": "vielsesguiden",
+      "type": "skill-agent",
+      "model": "sonnet",
+      "plan": "Når Mads spørger",
+      "skills": [
+        "buzz-oekonomi"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/vg-buzz.md"
+    },
+    {
+      "id": "job-jobkontrol",
+      "navn": "Jobkontrol",
+      "virksomhed": "jobsoegning",
+      "type": "skill-agent",
+      "model": "sonnet",
+      "plan": "Når Mads sender et jobopslag",
+      "skills": [
+        "jobkontrol",
+        "humanizer"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/job-jobkontrol.md"
+    }
+  ]
+}

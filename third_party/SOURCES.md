@@ -10,10 +10,12 @@ Opdatér kun med `scripts/vendor-skills.sh` efter Mads' ja, og læs diffen førs
 | Corey Haines marketing | github.com/coreyhaines31/marketingskills | 913b9028f339 | MIT | 46 marketing-skills. Nogle bruger API-nøgler til betalte tjenester; de bruges kun, hvis Mads selv sætter en nøgle op. |
 | Apple Design | github.com/dickwu/apple-design-skill | 244c4464ceac | MIT | Skillen `apple-design` (plugin-udgaven med den kuraterede guide). |
 | Humanizer | github.com/blader/humanizer | a7d8ee075f06 | MIT | Skillen `humanizer`. |
+| Anthropic skills | github.com/anthropics/skills | c82f95bc9d46 | Apache-2.0 | Kun `webapp-testing` (Playwright-test af web-sider), til Sandkassen. Gennemlæst 14-12-2026: kun lokale scripts, intet sendes ud. |
 
 Allerede på Mads' konto, derfor ikke kopieret hertil:
 - **Caveman** (github.com/JuliusBrussee/caveman, Apache-2.0): plugin på kontoen. `.caveman/config.json` sætter den til at starte slukket (`manual`) i dette repo, så Boss ikke skriver hulemandssprog til Mads.
 - **Graphify** (Graphify Labs, Apache-2.0): connector på kontoen.
+- **skill-creator** (anthropics/skills): findes som konto-skill (`anthropic-skills:skill-creator`). Sandkassen bruger den til evals og blind A/B-sammenligning af skills og prompts.
 
 Licenstekster: `third_party/licenses/`.
 Tjek ved hentning: ingen skjulte instruktioner, ingen kode der sender data ud; hooks i Ponytail og Caveman skriver kun lokale filer (Ponytails webhook er tom som standard).

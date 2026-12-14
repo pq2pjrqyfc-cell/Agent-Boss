@@ -16,12 +16,14 @@ SOURCES=(
   "marketing|coreyhaines31/marketingskills|913b9028f33948979784d5fe012f604d42eb9b7c"
   "apple-design|dickwu/apple-design-skill|244c4464ceac61de5aedbf5e406fe4734bade999"
   "humanizer|blader/humanizer|a7d8ee075f06e624024beac0d4485b179a5e16ab"
+  "anthropic|anthropics/skills|c82f95bc9d46711013adb11f692bcd915f559ce0"
 )
 
 fetch() { # navn repo commit
   git -c advice.detachedHead=false clone -q https://github.com/$2.git "$TMP/$1"
   git -C "$TMP/$1" checkout -q "$3"
-  mkdir -p "$LIC"; cp "$TMP/$1/LICENSE" "$LIC/$1.LICENSE"
+  mkdir -p "$LIC"
+  if [ -f "$TMP/$1/LICENSE" ]; then cp "$TMP/$1/LICENSE" "$LIC/$1.LICENSE"; fi
 }
 
 # kopier én skill-mappe (med nyt navn, hvis det støder sammen med en anden skill)
@@ -40,4 +42,6 @@ for d in "$TMP"/mattpocock/skills/engineering/*/; do
 for d in "$TMP"/marketing/skills/*/; do put "$d" "$(basename "$d")"; done
 put "$TMP/apple-design/plugin/skills/apple-design" "apple-design"
 put "$TMP/humanizer/skills/humanizer" "humanizer"
+put "$TMP/anthropic/skills/webapp-testing" "webapp-testing"   # Apache-2.0, licens ligger i mappen (LICENSE.txt)
+cp "$TMP/anthropic/skills/webapp-testing/LICENSE.txt" "$LIC/anthropic-webapp-testing.LICENSE"
 echo "Færdig. Læs 'git diff --stat' og ændringerne, før du committer."

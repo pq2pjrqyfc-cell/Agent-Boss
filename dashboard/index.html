@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Et live-kontrolpanel i Mac-app-stil for en Agent Boss, der styrer AI-agenter i flere virksomheder. En pyramide viser Boss som direktør øverst, virksomhederne under ham og deres agenter med skills, live-status og model. Et beskedfelt med diktering sender opgaver direkte til en valgt agent eller virksomhed, som går i gang med det samme og svarer tilbage. Et sidepanel viser detaljer om hver agent. Sidebar med Overblik, Forslag med Godkend og Afvis, Efterevalueringer, Sandkasse og Log.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
 <style>
+[hidden]{display:none!important}
 :root{
  color-scheme:light dark;
  --bg:#f2f2f7;--side:#ebebf0;--card:#fff;--card2:#f7f7fa;
@@ -138,7 +139,7 @@ button.card:hover{border-color:var(--fill2)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .bosschips{justify-content:center;max-width:560px;margin-top:10px}
 .staff .ava+*{}
-.chips span,.meta2>span:not(.mdl){font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--label2);font-family:var(--font-m,ui-monospace,monospace)}
+.chips span:not(.chip),.meta2>span:not(.mdl){font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--label2);font-family:var(--font-m,ui-monospace,monospace)}
 .info{width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--label2);display:grid;place-items:center;flex:none}
 .info:hover{background:var(--fill)}
 .info svg{width:17px;height:17px}
@@ -377,7 +378,7 @@ function clock(v){const t=ms(v);if(!t)return'';const d=new Date(t),n=new Date();
  return d.toDateString()===n.toDateString()?d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
 const modelOf=a=>a.modelLaas&&a.modelLaas!=='auto'?a.modelLaas:a.model;
 function stOf(a){let s=a.status||'klar';if(s==='arbejder'&&Date.now()-ms(a.sidstAktiv)>2*36e5)s='venter';return s}
-const nameOf=id=>{const a=S.ags.find(x=>x.id===id);return a?a.navn:(id||'')};
+const nameOf=id=>{const a=S.ags.find(x=>x.id===id);return a?a.navn:id==='dashboard'?'Dashboardet':(id||'')};
 const initials=n=>String(n||'?').replace(/\(.*?\)/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const pending=()=>S.fs.filter(f=>(f.status||'afventer')==='afventer');
 const recentWarn=()=>S.log.filter(l=>(l.niveau==='fejl'||l.niveau==='advarsel')&&Date.now()-ms(l.tid)<7*864e5);
@@ -587,7 +588,7 @@ function renderE(){
 }
 function renderS(){
  $('#slist').innerHTML=S.sb.map(s=>`<div class="ev"><div><h3 style="font-size:16px">${esc(s.aendring||'Test')}</h3><div class="meta"><span>${esc(nameOf(s.agent))}</span><span>${esc(ago(s.tid))}</span><span>${s.status==='koerer'?'Tester nu':'Færdig'}</span></div></div>
-  <dl class="kv">${s.foer?`<dt>Før</dt><dd>${esc(s.foer)}</dd>`:''}${s.efter?`<dt>Efter</dt><dd>${esc(s.efter)}</dd>`:''}${s.dom?`<dt>Dom</dt><dd>${esc(s.dom)}</dd>`:''}</dl>
+  <dl class="kv">${Array.isArray(s.maal)&&s.maal.length?`<dt>Måler</dt><dd>${s.maal.map(esc).join(' · ')}</dd>`:''}${s.foer?`<dt>Før</dt><dd>${esc(s.foer)}</dd>`:''}${s.efter?`<dt>Efter</dt><dd>${esc(s.efter)}</dd>`:''}${s.dom?`<dt>Dom</dt><dd>${esc(s.dom)}</dd>`:''}${s.godkendtAf?`<dt>Godkendt</dt><dd>${esc(s.godkendtAf)}</dd>`:''}</dl>
   ${s.resultat?`<div class="chips"><span class="chip ${esc(s.resultat)}">${IC.flask}${esc(RES[s.resultat]||s.resultat)}</span></div>`:''}</div>`).join('')||emptyHTML('Ingen tests endnu. Boss tester her, før han foreslår noget.',IC.flask);
 }
 let lFilter='';

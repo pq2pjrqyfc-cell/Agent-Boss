@@ -1,4 +1,4 @@
-# Prompt til Boss' planlagte opgave (oprettes først efter Mads' ja til tidspunktet)
+# Prompt til Boss' planlagte opgave (oprettet 14-12-2026 som trig_01DtyZgtmMYEEHHhbyvNgF3u)
 
 Navn: "Agent Boss – runde hver anden dag"
 Repo: pq2pjrqyfc-cell/Agent-Boss · Model: claude-opus-5-5

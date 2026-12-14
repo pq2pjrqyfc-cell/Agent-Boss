@@ -7,9 +7,9 @@ Mads skriver dansk og er ikke udvikler. Skriv altid til ham på dansk, i let spr
 
 ```
                  Agent Boss  (+ stab: Sandkasse Mode, Overvågning)
-        ┌───────────┬───────────┬──────────────┬────────────┐
- Personlig assistent  AI-radar   Vielsesguiden    Jobsøgning     ← virksomheder
-  EA-1 (mailsortering) AR-1      Juridisk, Buzz   Jobkontrol      ← agenter
+        ┌───────────┬───────────┬──────────────┬────────────┬──────────────────┐
+ Personlig assistent  AI-radar   Vielsesguiden    Jobsøgning    AI-handel (Money Maker) ← virksomheder
+  EA-1 (mailsortering) AR-1      Juridisk, Buzz   Jobkontrol    Udviklingsagent + 16 roller (ikke aktive) ← agenter
 ```
 
 Sandheden om, hvem der findes, står i `agents/registry.json`, og jobbeskrivelserne i `agents/jobbeskrivelser/`.

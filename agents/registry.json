@@ -28,6 +28,13 @@
       "navn": "Jobsøgning",
       "beskrivelse": "Ansøgninger og joblog",
       "raekkefoelge": 4
+    },
+    {
+      "id": "ai-handel",
+      "navn": "AI-handel (Money Maker)",
+      "beskrivelse": "AI-drevet handelsvirksomhed under udvikling – ingen livehandel",
+      "raekkefoelge": 5,
+      "mappe": "virksomheder/ai-handel"
     }
   ],
   "agenter": [
@@ -153,6 +160,231 @@
       ],
       "triggerId": null,
       "jobbeskrivelse": "agents/jobbeskrivelser/job-jobkontrol.md"
+    },
+    {
+      "id": "ah-udvikling",
+      "navn": "Udviklingsagent (AI Business Development)",
+      "virksomhed": "ai-handel",
+      "type": "Claude Code-tråd i projektet",
+      "model": "auto",
+      "plan": "Når Agent Boss/Mads giver opgaven (ingen 24/7)",
+      "skills": [
+        "ponytail",
+        "tdd",
+        "mp-code-review",
+        "diagnosing-bugs"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/ah-udvikling.md",
+      "modelBegrundelse": "Opus til arkitektur, sikkerhed og QA-domme; Sonnet til research og rutinekode"
+    },
+    {
+      "id": "ah-boss",
+      "navn": "Money Maker-driftsboss (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "orchestration"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/orchestration/SKILL.md"
+    },
+    {
+      "id": "ah-market-research",
+      "navn": "Market Research (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "market-evidence"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/market-evidence/SKILL.md"
+    },
+    {
+      "id": "ah-product-research",
+      "navn": "Product Research (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "product-discovery"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/product-discovery/SKILL.md"
+    },
+    {
+      "id": "ah-supplier-management",
+      "navn": "Supplier Management (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "supplier-due-diligence"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/supplier-due-diligence/SKILL.md"
+    },
+    {
+      "id": "ah-pricing",
+      "navn": "Pricing (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "margin-engine"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/margin-engine/SKILL.md"
+    },
+    {
+      "id": "ah-sales-management",
+      "navn": "Sales Management (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "channel-catalog"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/channel-catalog/SKILL.md"
+    },
+    {
+      "id": "ah-order-management",
+      "navn": "Order Management (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "order-saga"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/order-saga/SKILL.md"
+    },
+    {
+      "id": "ah-logistics",
+      "navn": "Logistics (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "shipment-tracking"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/shipment-tracking/SKILL.md"
+    },
+    {
+      "id": "ah-finance",
+      "navn": "Finance (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "ledger-reconciliation"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/ledger-reconciliation/SKILL.md"
+    },
+    {
+      "id": "ah-marketing",
+      "navn": "Marketing (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "organic-growth"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/organic-growth/SKILL.md"
+    },
+    {
+      "id": "ah-content-creation",
+      "navn": "Content Creation (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "verified-content"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/verified-content/SKILL.md"
+    },
+    {
+      "id": "ah-customer-service",
+      "navn": "Customer Service (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "support-resolution"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/support-resolution/SKILL.md"
+    },
+    {
+      "id": "ah-legal-compliance",
+      "navn": "Legal & Compliance (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "legal-evidence"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/legal-evidence/SKILL.md"
+    },
+    {
+      "id": "ah-quality-assurance",
+      "navn": "Quality Assurance (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "independent-review"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/independent-review/SKILL.md"
+    },
+    {
+      "id": "ah-it-development",
+      "navn": "IT & Development (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "safe-release"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/safe-release/SKILL.md"
+    },
+    {
+      "id": "ah-growth-expansion",
+      "navn": "Growth & Expansion (ikke aktiv)",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kontrakt, kører ikke",
+      "model": "auto",
+      "plan": "Ikke aktiv før fasegates",
+      "skills": [
+        "capital-gated-growth"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/capital-gated-growth/SKILL.md"
     }
   ]
 }

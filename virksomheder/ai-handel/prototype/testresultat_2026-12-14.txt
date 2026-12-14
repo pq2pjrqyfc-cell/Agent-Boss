@@ -1,0 +1,13 @@
+test_100_orders (test_prototype.Tests.test_100_orders) ... ok
+test_duplicate (test_prototype.Tests.test_duplicate) ... ok
+test_margin (test_prototype.Tests.test_margin) ... ok
+test_missing_evidence (test_prototype.Tests.test_missing_evidence) ... ok
+test_negative_cost (test_prototype.Tests.test_negative_cost) ... ok
+test_prompt (test_prototype.Tests.test_prompt) ... ok
+test_stop (test_prototype.Tests.test_stop) ... ok
+test_unpaid (test_prototype.Tests.test_unpaid) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK

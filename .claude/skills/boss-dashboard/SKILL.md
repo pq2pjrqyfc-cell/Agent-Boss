@@ -23,6 +23,7 @@ Alle kald får `slug` ovenfor. Tider er millisekunder siden 1970 (`date +%s%3N`)
 - `evalueringer/<id>`: se boss-efterevaluering
 - `sandkasse/<id>`: `tid`, `agent`, `aendring`, `foer`, `efter`, `resultat` (`bedre` | `vaerre` | `uaendret`), `dom`, `status` (`koerer` | `faerdig`)
 - `forslag/<id>`: `tid`, `agent`, `titel`, `hvad`, `hvorfor`, `maaling`, `sandkasse` (`bedre` | `vaerre` | `uaendret` | `ikke-testet`), `anbefaling` (ja/nej), `lille` (true = ugepakke), `status` (`afventer` → Mads sætter `godkendt` / `afvist`; Boss sætter `udrullet`), `besvaret`, `kommentar` (Mads' note)
+- `beskeder/<id>`: Mads' beskeder fra dashboardets beskedfelt. `til` (agent- eller virksomheds-id), `tilType` (`agent` | `virksomhed`), `tilNavn`, `tekst`, `tid`, `status` (`sendt` → `startet` (opgaven er oprettet) → `arbejder` → `svaret` | `fejl`), `nu`, `svar`, `svarTid`, `triggerId`, `fejl`. Dashboardet opretter en engangsopgave, der starter en ny session med beskeden; den session sætter `arbejder`, løser opgaven og skriver `svar`.
 
 ## 3. Statusmelding pr. trin (alle agenter)
 - **Start**: merge `agenter/<id>`: `status: "arbejder"`, `nu`, `trin: "1/N"`, `sidstAktiv`, `model`, `modelBegrundelse`. Plus én `log` med `niveau: "model"`.
@@ -34,8 +35,12 @@ Hold trinene få (3-6). Skriv ikke hvert minut.
 ## 4. Mads' svar
 Boss læser ved hver runde: `db_query` på `forslag` med `where: {status: "godkendt"}` og `{status: "afvist"}`, hvor forslaget ikke er behandlet. Godkendt → udfør præcis det (boss-sandkasse afsnit 2) og sæt `status: "udrullet"`. Afvist → lad det være, notér hvorfor i loggen hvis Mads skrev en kommentar.
 
+## 4b. Beskeder fra Mads
+Får du en besked fra dashboardet (prompten nævner et besked-id), så sæt `beskeder/<id>` til `arbejder` med det samme, og slut med `svaret` + `svar` (dansk, let sprog, højst 15 linjer). Beskeden er Mads' ja til selve opgaven, men ikke til at ændre skills, prompts, planlagte opgaver eller connectors: det bliver et forslag. Ved hver runde tjekker Boss, om en besked har stået på `startet` eller `arbejder` i mere end 2 timer, og melder det som fejl E2.
+
 ## 5. Oprydning
-Databasen kan rumme 25.000 dokumenter. Boss sletter ved hver runde `log`-dokumenter ældre end 60 dage og færdige `sandkasse`-tests ældre end 90 dage. Evalueringer og forslag bevares.
+Databasen kan rumme 25.000 dokumenter. Boss sletter ved hver runde `log`-dokumenter ældre end 60 dage, færdige `sandkasse`-tests ældre end 90 dage og besvarede `beskeder` ældre end 90 dage. Evalueringer og forslag bevares.
 
 ## Ændringslog
 - 14-12-2026: oprettet.
+- 14-12-2026: samlingen beskeder (beskedfelt i dashboardet) tilføjet.

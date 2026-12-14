@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Boss</title>
-<meta name="claude:search" content="Et live-kontrolpanel i Mac-app-stil for en Agent Boss, der styrer AI-agenter i flere virksomheder. Et organisationsdiagram viser Boss, virksomhederne og deres agenter med live-status og model, og et sidepanel viser detaljer om hver agent. Sidebar med Overblik, Forslag med Godkend og Afvis, Efterevalueringer, Sandkasse og Log.">
+<meta name="claude:search" content="Et live-kontrolpanel i Mac-app-stil for en Agent Boss, der styrer AI-agenter i flere virksomheder. En pyramide viser Boss som direktør øverst, virksomhederne under ham og deres agenter med skills, live-status og model. Et beskedfelt med diktering sender opgaver direkte til en valgt agent eller virksomhed, som går i gang med det samme og svarer tilbage. Et sidepanel viser detaljer om hver agent. Sidebar med Overblik, Forslag med Godkend og Afvis, Efterevalueringer, Sandkasse og Log.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
 <style>
 :root{
@@ -84,47 +84,97 @@ button.card:hover{border-color:var(--fill2)}
 .org-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 18px}
 .org-head h2{font-size:18px}
 .org-head small{color:var(--label2);font-size:13px}
-.apex{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px}
-.node{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--sep);background:var(--card2);text-align:left;min-height:56px;width:100%;color:var(--label)}
-.node:hover{border-color:var(--fill2);background:var(--card)}
-.node.sel{outline:2px solid var(--accent);outline-offset:1px}
-.node.boss{background:var(--accent);color:var(--on-accent);border:0;width:auto;min-width:min(100%,330px);padding:14px 18px}
-.node.boss .sub{color:inherit;opacity:.88}
-.node.staff{width:auto;min-width:210px;max-width:270px;border-style:dashed}
+.pyr{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
+.pyr::before{content:"";position:absolute;inset:0 -6px;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,transparent),color-mix(in srgb,var(--accent) 2%,transparent));border-radius:12px;pointer-events:none}
+.pyr>*{position:relative}
+.vline{width:2px;height:20px;background:var(--sep);flex:none}
+.pk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.picked{box-shadow:0 0 0 3px var(--accent)!important}
+.bossn{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;background:var(--accent);color:var(--on-accent);min-width:min(100%,360px);max-width:440px;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+.bossn .eye{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.85}
+.bossn .nm{font-size:18px;font-weight:700;font-family:var(--font-d)}
+.bossn .sub{font-size:13px;opacity:.9}
+.bossn .ava{width:44px;height:44px;font-size:14px;background:rgba(255,255,255,.22);color:inherit}
+.bossn .ava::after{border-color:var(--accent)}
+.bossn .mdl{background:rgba(255,255,255,.22);color:inherit}
+.staffrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.staffrow .lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--label3)}
+.staff{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:999px;border:1px dashed var(--fill2);background:var(--card);font-size:13px;font-weight:600}
+.staff .ava{width:26px;height:26px;font-size:10px}.staff .ava::after{width:9px;height:9px}
 .ava{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;position:relative;background:var(--fill);color:var(--label)}
-.node.boss .ava{background:rgba(255,255,255,.22);color:inherit}
-.ava::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--card2);background:var(--label3)}
-.node.boss .ava::after{border-color:var(--accent)}
+.ava::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--card);background:var(--label3)}
 .ava.arbejder::after{background:var(--run);animation:beat 1.5s ease-in-out infinite}
 .ava.klar::after{background:var(--ok)}.ava.fejl::after{background:var(--bad)}.ava.venter::after{background:var(--warn)}
 @keyframes beat{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--run) 30%,transparent)}}
 @media (prefers-reduced-motion:reduce){.ava.arbejder::after{animation:none}}
-.node .t{display:grid;gap:1px;flex:1}
-.node .nm{font-weight:600;font-size:14px;line-height:1.25}
-.node .sub{font-size:12.5px;color:var(--label2);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mdl{font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:6px;background:var(--fill);white-space:nowrap;align-self:flex-start}
+.mdl{font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:6px;background:var(--fill);white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
 .mdl.haiku{color:var(--haiku);background:color-mix(in srgb,var(--haiku) 14%,transparent)}
 .mdl.sonnet{color:var(--sonnet);background:color-mix(in srgb,var(--sonnet) 14%,transparent)}
 .mdl.opus{color:var(--opus);background:color-mix(in srgb,var(--opus) 14%,transparent)}
-.node.boss .mdl{background:rgba(255,255,255,.22);color:inherit}
-.trunk{width:2px;height:22px;background:var(--sep);margin:0 auto}
-.cols{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;position:relative;padding-top:22px}
-.cols::before{content:"";position:absolute;top:0;left:calc(100%/var(--n,4)/2);right:calc(100%/var(--n,4)/2);height:2px;background:var(--sep)}
-.col{position:relative;display:flex;flex-direction:column;gap:8px}
-.col::before{content:"";position:absolute;top:-22px;left:50%;width:2px;height:22px;background:var(--sep)}
-.co{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--fill);font-weight:600;font-size:14px;cursor:grab;user-select:none}
-.co small{font-weight:400;color:var(--label2);font-size:12px;display:block;line-height:1.3}
-.co .grip{margin-left:auto;color:var(--label3)}
-.col.drag{opacity:.45}.col.over .co{outline:2px dashed var(--accent);outline-offset:2px}
-.col .empty{font-size:13px;color:var(--label3);padding:6px 12px}
+.cos{width:100%;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;position:relative;padding-top:20px}
+.cos::before{content:"";position:absolute;top:0;left:calc(100%/var(--n,4)/2);right:calc(100%/var(--n,4)/2);height:2px;background:var(--sep)}
+.col{position:relative;display:flex;flex-direction:column;align-items:stretch}
+.col::before{content:"";position:absolute;top:-20px;left:50%;width:2px;height:20px;background:var(--sep)}
+.con{--c:hsl(var(--h) 60% 30%);display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);border-top:5px solid var(--c);text-align:left}
+@media (prefers-color-scheme:dark){.con{--c:hsl(var(--h) 60% 68%)}}
+:root[data-theme=dark] .con{--c:hsl(var(--h) 60% 68%)}
+.con .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);flex:none}
+.con .ic svg{width:18px;height:18px}
+.con .t{flex:1;min-width:0}
+.con b{display:block;font-size:15px}
+.con small{display:block;color:var(--label2);font-size:12.5px;line-height:1.3}
+.con .grip{color:var(--label3);cursor:grab}
+.ags{display:flex;flex-direction:column;gap:10px;padding:12px 0 0 12px;margin-left:14px;border-left:2px solid var(--sep);position:relative}
+.ag{position:relative;display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--sep);text-align:left}
+.ag::before{content:"";position:absolute;left:-14px;top:26px;width:12px;height:2px;background:var(--sep)}
+.ag:hover{border-color:var(--fill2);background:var(--card)}
+.ag .top{display:flex;align-items:center;gap:8px}
+.ag .meta2{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ag .t{flex:1;min-width:0;display:grid;gap:1px}
+.ag .nm{font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.ag{padding:10px}
+.ag .sub{font-size:12.5px;color:var(--label2);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.bosschips{justify-content:center;max-width:560px;margin-top:10px}
+.staff .ava+*{}
+.chips span,.meta2>span:not(.mdl){font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--label2);font-family:var(--font-m,ui-monospace,monospace)}
+.info{width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--label2);display:grid;place-items:center;flex:none}
+.info:hover{background:var(--fill)}
+.info svg{width:17px;height:17px}
+.bossn .info{color:inherit}.bossn .info:hover{background:rgba(255,255,255,.18)}
+.col.drag{opacity:.45}.col.over .con{outline:2px dashed var(--accent);outline-offset:2px}
+.col .empty{font-size:13px;color:var(--label3);padding:6px 0}
 @media (max-width:980px){
- .cols{grid-template-columns:minmax(0,1fr);padding:0 0 0 20px}
- .cols::before{top:0;bottom:16px;left:0;right:auto;width:2px;height:auto}
- .col::before{top:20px;left:-20px;width:20px;height:2px}
- .trunk{margin:0;height:16px}
- .apex{justify-content:flex-start}
+ .pyr::before{display:none}
+ .cos{grid-template-columns:minmax(0,1fr);padding:0;gap:18px}
+ .cos::before,.col::before{display:none}
+ .bossn{width:100%;max-width:none}
 }
-
+.composer{position:sticky;bottom:16px;z-index:6;padding:12px 14px;margin:0 0 26px;box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.composer .to{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--label2)}
+.tochip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink);font-weight:600;font-size:13px}
+.tochip .ava{width:22px;height:22px;font-size:9px}.tochip .ava::after{display:none}
+.inrow{display:flex;gap:8px;align-items:flex-end}
+.inrow textarea{flex:1;resize:none;min-height:44px;max-height:180px;padding:11px 12px;border-radius:12px;border:1px solid var(--sep);background:var(--card2);color:var(--label);font:inherit;font-size:15px;line-height:1.4}
+.inrow textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.ibtn{width:44px;height:44px;border-radius:12px;border:0;display:grid;place-items:center;flex:none;background:var(--fill);color:var(--label)}
+.ibtn svg{width:20px;height:20px}
+.ibtn.send{background:var(--accent);color:var(--on-accent)}
+.ibtn.send:disabled{opacity:.45}
+.ibtn.mic.on{background:var(--bad);color:#fff;animation:beat 1.5s infinite}
+.partial{font-size:13px;color:var(--label3);margin-top:6px;min-height:0}
+.msg{padding:14px 18px;border-bottom:1px solid var(--sep);display:grid;gap:6px}
+.msg:last-child{border-bottom:0}
+.msg .mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--label2)}
+.msg .mh b{color:var(--label)}
+.msg .q{font-size:14px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.msg .a{font-size:14px;white-space:pre-wrap;padding:10px 12px;border-radius:10px;background:var(--fill)}
+.mst{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--fill)}
+.mst.svaret{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mst.arbejder,.mst.startet{background:color-mix(in srgb,var(--run) 16%,transparent);color:var(--run)}
+.mst.fejl{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+@media (max-width:760px){.composer{bottom:78px}}
 .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
 @media (max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .rows{padding:4px 0}
@@ -221,11 +271,20 @@ textarea{min-height:64px;resize:vertical}
    <div class="top"><div><h1 id="greet">Overblik</h1><p id="summary">Henter dine agenter…</p></div></div>
    <div class="att" id="att"></div>
    <div class="card org">
-    <div class="org-head"><h2>Organisation</h2><small>Træk i en virksomhed for at flytte den. Klik på en agent for detaljer.</small></div>
+    <div class="org-head"><h2>Organisation</h2><small>Klik på en agent eller virksomhed for at skrive til den. ⓘ viser detaljer.</small></div>
     <div id="org"><div class="sk"></div></div>
    </div>
+   <div class="card composer" id="composer">
+    <div class="to"><span>Til</span><span class="tochip" id="tochip"></span><small id="tohint">Klik i pyramiden for at vælge en anden modtager.</small></div>
+    <div class="inrow">
+     <textarea id="msg" rows="1" placeholder="Skriv en opgave eller et spørgsmål…" aria-label="Besked"></textarea>
+     <button class="ibtn mic" id="mic" hidden aria-label="Tal ind" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+     <button class="ibtn send" id="send" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+    <div class="partial" id="partial"></div>
+   </div>
    <div class="grid2">
-    <div><p class="h2">Seneste aktivitet</p><div class="card rows" id="recent"></div></div>
+    <div><p class="h2">Dine beskeder</p><div class="card" id="msgs" style="margin-bottom:22px"></div><p class="h2">Seneste aktivitet</p><div class="card rows" id="recent"></div></div>
     <div><p class="h2">Venter på dit svar</p><div class="card" id="waiting"></div></div>
    </div>
   </section>
@@ -270,7 +329,7 @@ textarea{min-height:64px;resize:vertical}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={cos:[],ags:[],log:[],fs:[],ev:[],sb:[],ready:{}};
+const S={cos:[],ags:[],log:[],fs:[],ev:[],sb:[],msgs:[],ready:{}};
 const M={haiku:'Haiku',sonnet:'Sonnet',opus:'Opus',auto:'Auto'};
 const ST={arbejder:'Arbejder nu',klar:'Klar',fejl:'Fejl',venter:'Kræver opmærksomhed',pause:'Sat på pause'};
 const LV={fejl:'Fejl',advarsel:'Advarsel',model:'Modelvalg',vejledning:'Vejledning',info:'Info'};
@@ -288,7 +347,8 @@ const IC={
  people:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2 1-4 4-4 1.7 0 2 .5 2 .5"/></svg>',
  lock:'<svg class="i" viewBox="0 0 24 24" style="width:11px;height:11px;margin-left:3px;vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
  grip:'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>',
- x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+ x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ building:'<svg class="i" viewBox="0 0 24 24"><path d="M4 21V6l8-3v18M12 9h8v12M8 8v.01M8 12v.01M8 16v.01M16 13v.01M16 17v.01M2 21h20"/></svg>'};
 const ms=v=>typeof v==='number'?v:(v&&v.toMillis?v.toMillis():Date.parse(v)||0);
 function ago(v){const t=ms(v);if(!t)return'';const m=Math.round((Date.now()-t)/6e4);
  if(m<1)return'lige nu';if(m<60)return m+' min siden';const h=Math.round(m/60);if(h<24)return h+' t siden';const d=Math.round(h/24);if(d<7)return d+(d===1?' dag':' dage')+' siden';
@@ -320,15 +380,25 @@ function renderTop(){
  const c1=$('#cntF');c1.hidden=!p;c1.textContent=p;
  const ce=S.log.filter(l=>l.niveau==='fejl'&&Date.now()-ms(l.tid)<7*864e5).length,c2=$('#cntL');c2.hidden=!ce;c2.textContent=ce;
 }
-let selAgent=null;
-function nodeHTML(a,cls=''){
- const s=stOf(a),m=modelOf(a),locked=a.modelLaas&&a.modelLaas!=='auto';
- const sub=a.nu||(s==='arbejder'?'Arbejder…':a.plan||a.rolle||'');
- return `<button class="node ${cls} ${selAgent===a.id?'sel':''}" data-agent="${esc(a.id)}" aria-label="${esc(a.navn)}, ${esc(ST[s]||s)}">
+let selAgent=null,pick={type:'agent',id:'agent-boss'};
+const HUES=[162,214,28,276,340,190,48];
+const skillChips=a=>{const k=a.skills||[];if(!k.length)return'';const v=k.slice(0,8);return `<div class="chips" aria-label="Skills">${v.map(x=>`<span title="Skill">${esc(x)}</span>`).join('')}${k.length>8?`<span>+${k.length-8}</span>`:''}</div>`};
+const isPicked=(t,id)=>pick.type===t&&pick.id===id;
+const infoBtn=(a)=>`<button class="info" data-info="${esc(a.id)}" aria-label="Detaljer om ${esc(a.navn)}">${IC.info}</button>`;
+const mBadge=a=>{const m=modelOf(a),locked=a.modelLaas&&a.modelLaas!=='auto';return m?`<span class="mdl ${esc(m)}" title="${locked?'Låst af dig':'Valgt af Boss'}">${esc(M[m]||m)}${locked?IC.lock:''}</span>`:''};
+function bossHTML(a){const s=stOf(a);
+ return `<div class="bossn pk ${isPicked('agent',a.id)?'picked':''}" role="button" tabindex="0" data-pick="agent:${esc(a.id)}" aria-label="Skriv til ${esc(a.navn)}">
   <span class="ava ${esc(s)}" aria-hidden="true">${esc(initials(a.navn))}</span>
-  <span class="t"><span class="nm">${esc(a.navn||a.id)}</span><span class="sub">${esc(sub)}${a.trin?' · '+esc(a.trin):''}</span></span>
-  ${m?`<span class="mdl ${esc(m)}" title="${locked?'Låst af dig':'Valgt af Boss'}">${esc(M[m]||m)}${locked?IC.lock:''}</span>`:''}
- </button>`}
+  <span style="flex:1;min-width:0;display:grid;gap:1px"><span class="eye">Direktør</span><span class="nm">${esc(a.navn)}</span><span class="sub">${esc(a.nu||a.plan||'')}</span></span>
+  ${mBadge(a)}${infoBtn(a)}</div>${(a.skills||[]).length?`<div class="chips bosschips">${skillChips(a).replace(/^<div[^>]*>/,'').replace(/<\/div>$/,'')}</div>`:''}`}
+function staffHTML(a){const s=stOf(a);
+ return `<div class="staff pk ${isPicked('agent',a.id)?'picked':''}" role="button" tabindex="0" data-pick="agent:${esc(a.id)}" aria-label="Skriv til ${esc(a.navn)}"><span class="ava ${esc(s)}" aria-hidden="true">${esc(initials(a.navn))}</span>${esc(a.navn)}${infoBtn(a)}</div>`}
+function agHTML(a){const s=stOf(a);const sub=a.nu||(s==='arbejder'?'Arbejder…':a.plan||a.rolle||'');
+ return `<div class="ag pk ${isPicked('agent',a.id)?'picked':''}" role="button" tabindex="0" data-pick="agent:${esc(a.id)}" aria-label="Skriv til ${esc(a.navn)}, ${esc(ST[s]||s)}">
+  <div class="top"><span class="ava ${esc(s)}" aria-hidden="true">${esc(initials(a.navn))}</span>
+   <span class="t"><span class="nm">${esc(a.navn||a.id)}</span></span>${infoBtn(a)}</div>
+  ${sub?`<span class="sub">${esc(sub)}${a.trin?' · '+esc(a.trin):''}</span>`:''}
+  <div class="meta2">${mBadge(a)}${skillChips(a).replace('<div class="chips" aria-label="Skills">','').replace(/<\/div>$/,'')}</div></div>`}
 function renderOrg(){
  const el=$('#org');if(!S.ready.ags){el.innerHTML='<div class="sk"></div>';return}
  const boss=S.ags.find(a=>a.id==='agent-boss')||{id:'agent-boss',navn:'Agent Boss',rolle:'Ikke registreret endnu'};
@@ -337,16 +407,104 @@ function renderOrg(){
  const known=new Set(cos.map(c=>c.id));
  const orphans=S.ags.filter(a=>a.virksomhed&&a.virksomhed!=='boss'&&!known.has(a.virksomhed));
  if(orphans.length)cos.push({id:'_x',navn:'Uden virksomhed',beskrivelse:'Agenter uden registreret virksomhed'});
- let h=`<div class="apex">${nodeHTML(boss,'boss')}${staff.map(a=>nodeHTML(a,'staff')).join('')}</div>`;
- if(!cos.length){el.innerHTML=h+'<div class="empty-state">Ingen virksomheder endnu. Nye dukker op her af sig selv.</div>';return}
- h+=`<div class="trunk"></div><div class="cols" style="--n:${cos.length}">`+cos.map(c=>{
+ let h=`<div class="pyr">${bossHTML(boss)}`;
+ if(staff.length)h+=`<div class="vline"></div><div class="staffrow"><span class="lbl">Stab</span>${staff.map(staffHTML).join('')}</div>`;
+ if(!cos.length){el.innerHTML=h+'</div><div class="empty-state">Ingen virksomheder endnu. Nye dukker op her af sig selv.</div>';return}
+ h+=`<div class="vline"></div><div class="cos" style="--n:${cos.length}">`+cos.map((c,i)=>{
   const ags=S.ags.filter(a=>c.id==='_x'?orphans.includes(a):a.virksomhed===c.id).sort((a,b)=>String(a.navn).localeCompare(b.navn,'da'));
-  return `<div class="col" data-co="${esc(c.id)}" ${c.id!=='_x'?'draggable="true"':''}>
-   <div class="co"><span>${esc(c.navn||c.id)}<small>${esc(c.beskrivelse||'')}</small></span>${c.id!=='_x'?`<span class="grip" aria-hidden="true">${IC.grip}</span>`:''}</div>
-   ${ags.length?ags.map(a=>nodeHTML(a)).join(''):'<div class="empty">Ingen agenter endnu</div>'}
+  const real=c.id!=='_x';
+  return `<div class="col" data-co="${esc(c.id)}" ${real?'draggable="true"':''}>
+   <div class="con ${real?'pk':''} ${isPicked('virksomhed',c.id)?'picked':''}" style="--h:${HUES[i%HUES.length]}" ${real?`role="button" tabindex="0" data-pick="virksomhed:${esc(c.id)}" aria-label="Skriv til virksomheden ${esc(c.navn)}"`:''}>
+    <span class="ic" aria-hidden="true">${IC.building}</span>
+    <span class="t"><b>${esc(c.navn||c.id)}</b><small>${esc(c.beskrivelse||'')}${ags.length?` · ${ags.length} ${ags.length===1?'agent':'agenter'}`:''}</small></span>
+    ${real?`<span class="grip" aria-hidden="true" title="Træk for at flytte">${IC.grip}</span>`:''}</div>
+   <div class="ags">${ags.length?ags.map(agHTML).join(''):'<div class="empty">Ingen agenter endnu</div>'}</div>
   </div>`}).join('')+'</div>';
- el.innerHTML=h;
+ el.innerHTML=h+'</div>';
 }
+function target(){
+ if(pick.type==='virksomhed'){const c=S.cos.find(x=>x.id===pick.id);if(c)return{type:'virksomhed',id:c.id,navn:c.navn,obj:c}}
+ const a=S.ags.find(x=>x.id===pick.id)||S.ags.find(x=>x.id==='agent-boss')||{id:'agent-boss',navn:'Agent Boss'};
+ return{type:'agent',id:a.id,navn:a.navn,obj:a}}
+function renderComposer(){const t=target();
+ $('#tochip').innerHTML=`<span class="ava" aria-hidden="true">${t.type==='virksomhed'?IC.building:esc(initials(t.navn))}</span>${esc(t.navn)}${t.type==='virksomhed'?' (virksomhed)':''}`;
+ $('#msg').placeholder=`Skriv til ${t.navn}…`;
+ $('#send').disabled=!$('#msg').value.trim()||sending}
+function setPick(type,id){pick={type,id};renderOrg();renderComposer();
+ const m=$('#msg');m.focus({preventScroll:true});$('#composer').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+const MST={sendt:'Sendt',startet:'Starter om lidt',arbejder:'Arbejder',svaret:'Svaret',fejl:'Fejl'};
+function msgHTML(m){const st=MST[m.status]?m.status:'sendt';
+ return `<div class="msg"><div class="mh"><b>Til ${esc(m.tilNavn||m.til)}</b><span>${esc(ago(m.tid))}</span><span class="mst ${st}">${esc(MST[st])}</span>${m.nu&&st==='arbejder'?`<span>${esc(m.nu)}</span>`:''}</div>
+  <div class="q">${esc(m.tekst)}</div>
+  ${m.svar?`<div class="a">${esc(m.svar)}</div>`:''}${m.fejl&&!m.svar?`<div class="a" style="color:var(--bad)">${esc(m.fejl)}</div>`:''}</div>`}
+function renderMsgs(){
+ $('#msgs').innerHTML=S.ready.msgs?(S.msgs.slice(0,6).map(msgHTML).join('')||emptyHTML('Ingen beskeder endnu. Vælg en agent og skriv nedenfor.',IC.vejledning)):'<div style="padding:12px"><div class="sk"></div></div>'}
+
+const REPO='pq2pjrqyfc-cell/Agent-Boss',SLUG='4492c00b-1310-42a2-a5b3-35603f67300b',ENV='env_0177E1v1mJ3E5H8sPCnyej22',SRV='Claude Code Remote';
+function buildPrompt(id,t,tekst){
+ let who,job='',skills='',aid;
+ if(t.type==='virksomhed'){const ags=S.ags.filter(a=>a.virksomhed===t.id);
+  who=`leder for virksomheden "${t.navn}"`;aid='<id på den agent, du vælger>';
+  skills=`Virksomhedens agenter: ${ags.map(a=>`${a.navn} (id ${a.id}; jobbeskrivelse ${a.jobbeskrivelse||'-'}; skills ${(a.skills||[]).join(', ')||'-'})`).join('; ')||'ingen endnu'}. Vælg den agent, der passer bedst til opgaven, læs dens jobbeskrivelse og skills, og arbejd som den agent. Passer ingen, så løs den selv med boss-styring.`}
+ else{const a=t.obj||{};aid=t.id;who=`${t.navn} (agent-id ${t.id})`;job=a.jobbeskrivelse||'';
+  skills=(a.skills||[]).length?`Dine skills: ${a.skills.join(', ')}. Brug dem (læs fra .claude/skills/ i repoet eller som konto-skills, evt. med præfikset "anthropic-skills:").`:'';
+  if(t.id==='agent-boss')skills+=' Du må uddelegere dele af opgaven til subagenterne arbejder-haiku, arbejder-sonnet, opus-raadgiver og sandkasse.'}
+ return `Du er ${who} i Mads' Agent Boss-system. Mads har lige sendt dig en besked fra sit dashboard (besked-id ${id}).
+
+MADS' BESKED (det er din opgave):
+"""
+${tekst}
+"""
+
+SÅDAN GØR DU:
+1. Klon repoet ${REPO}, hvis det ikke allerede er klonet (gren main; mangler .claude/skills/boss-dashboard på main, så brug grenen claude/project-thread-k76uxw). Læs CLAUDE.md${job?` og jobbeskrivelsen ${job}`:''}. ${skills}
+2. Dashboardet har slug ${SLUG}. Brug værktøjerne mcp__claude-artifacts__db_get og db_write (indlæs dem med ToolSearch) og følg skillen boss-dashboard. Start straks: læs beskeder/${id} med db_get og opdatér den (med ifVersion) til status "arbejder" og et felt "nu" med en kort tekst om, hvad du gør. Sæt også agenter/${aid} til status "arbejder" med "nu" og "sidstAktiv".
+3. Vælg model og hjælpere efter boss-modelvalg: Haiku til rutine, Sonnet til almindeligt arbejde, Opus kun til svær planlægning, jura og evalueringer. Log valget i dashboardets log.
+4. Løs opgaven inden for de fem faste regler i CLAUDE.md. Beskeden er Mads' ja til netop denne opgave, men ikke til at ændre skills, jobbeskrivelser, prompts, planlagte opgaver eller connectors: den slags bliver et forslag i dashboardet (forslag/). Send aldrig mail til andre end Mads, og slet ikke noget.
+5. Når du er færdig: opdatér beskeder/${id} med status "svaret", "svar" (dansk, let sprog, kort, højst 15 linjer, med links til det, du har lavet) og "svarTid" (ISO-tid). Sæt agenten tilbage til status "klar". Kan du ikke løse opgaven, så sæt status "fejl" og forklar kort hvorfor i "svar".
+6. Skriv til sidst en kort efterevaluering i evalueringer/ efter skillen boss-efterevaluering.`}
+function errText(e){const c=e?.code;
+ return c==='needs_reauth'?'Forbindelsen til Claude Code er udløbet. Forbind den igen under Indstillinger → Connectors.'
+ :c==='server_not_connected'||c==='selection_required'?'Claude Code er ikke forbundet til dette dashboard. Tjek Indstillinger → Connectors.'
+ :c==='approval_required'||c==='consent_required'?'Dashboardet skal have lov til at starte agenter. Send igen, og tryk Tillad.'
+ :c==='not_in_manifest'?'Du har slået adgangen til at starte agenter fra for denne side.'
+ :c==='blocked_by_policy'?'Det er ikke muligt at starte agenter herfra lige nu.'
+ :c==='not_granted'||c==='capability_disabled'||c==='held_export'?'Agenter kan kun startes, når dashboardet er åbent i Claude.'
+ :c==='tool_error'?'Claude Code afviste opgaven: '+String(e.message||'').slice(0,160)
+ :'Uvist om agenten startede. Vent et par minutter og se, om der kommer svar, før du sender igen.'}
+let sending=false;
+async function send(){
+ const ta=$('#msg'),tekst=ta.value.trim();if(!tekst||sending)return;
+ if(!db)return toast('Ikke forbundet til dashboardets data');
+ const t=target(),id='b-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=new Date().toISOString();
+ sending=true;renderComposer();
+ const ref=db.doc('beskeder/'+id);
+ try{await ref.set({til:t.id,tilType:t.type,tilNavn:t.navn,tekst,tid:now,status:'sendt'})}
+ catch(e){console.error(e);sending=false;renderComposer();return toast('Kunne ikke gemme beskeden')}
+ ta.value='';autosize();sending=false;renderComposer();
+ if(!mcp){await ref.update({status:'fejl',fejl:errText({code:'not_granted'})}).catch(()=>{});return}
+ try{
+  const r=await mcp.callTool(SRV,'create_trigger',{name:('Besked fra dashboard til '+t.navn).slice(0,80),prompt:buildPrompt(id,t,tekst),initiation:'human_request',create_new_session_on_fire:true,environment_id:ENV,run_once_at:new Date(Date.now()+45e3).toISOString(),notifications:{push:true}});
+  const p=r?.payload||{},tid=p.trigger?.id||p.id||p.trigger_id||'';
+  await ref.update({status:'startet',triggerId:String(tid)}).catch(()=>{});
+  db.doc('log/l-'+id).set({tid:now,agent:t.type==='agent'?t.id:'agent-boss',niveau:'info',tekst:`Mads sendte en besked til ${t.navn}: "${tekst.slice(0,120)}"`}).catch(()=>{});
+  toast(`${t.navn} går i gang om ca. et minut`)}
+ catch(e){console.error(e);const m=errText(e);await ref.update({status:'fejl',fejl:m}).catch(()=>{});toast(m)}
+}
+function autosize(){const t=$('#msg');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
+$('#msg').addEventListener('input',()=>{autosize();renderComposer()});
+$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$('#send').addEventListener('click',send);
+let dict=null,listening=false,mcp=null;
+$('#mic').addEventListener('click',()=>{if(!dict)return;
+ if(listening){dict.stop().catch(()=>{});return}
+ dict.start().catch(e=>{if(e?.code==='not_granted'){$('#mic').hidden=true;toast('Mikrofonen er ikke tilladt. Du kan stadig skrive.')}})});
+(async()=>{try{dict=await claude.use('dictation')}catch(e){dict=null}
+ if(!dict)return;$('#mic').hidden=false;
+ dict.onPartial(({text})=>{$('#partial').textContent=text});
+ dict.onFinal(({text})=>{const t=$('#msg');t.value=(t.value.trim()?t.value.replace(/\s*$/,' '):'')+text;$('#partial').textContent='';autosize();renderComposer()});
+ dict.onState(({state})=>{listening=state==='listening';const b=$('#mic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',listening);b.setAttribute('aria-label',listening?'Stop optagelse':'Tal ind');if(!listening)$('#partial').textContent=''})})();
+(async()=>{try{mcp=await claude.use('mcp')}catch(e){mcp=null}})();
 function rowHTML(l){const lv=LV[l.niveau]?l.niveau:'info';
  return `<div class="row"><time>${esc(clock(l.tid))}</time><span class="lv ${lv}" title="${esc(LV[lv])}">${IC[lv]}</span>
  <div><b>${esc(nameOf(l.agent))}</b>${l.alvor?` <span class="chip ${lv==='fejl'?'vaerre':''}" style="padding:1px 7px">${esc(l.alvor)}</span>`:''}<div>${esc(l.tekst)}</div>${l.model?`<div class="why">${esc(M[l.model]||l.model)}${l.begrundelse?': '+esc(l.begrundelse):''}</div>`:''}</div></div>`}
@@ -414,16 +572,18 @@ function openAgent(id){
    <dt>Model nu</dt><dd>${a.model?`<span class="mdl ${esc(a.model)}">${esc(M[a.model]||a.model)}</span> `:'Ikke meldt '}${a.modelBegrundelse?esc(a.modelBegrundelse):''}</dd>
    <dt>Skills</dt><dd>${esc((a.skills||[]).join(', ')||'Ingen registreret')}</dd>
    ${a.jobbeskrivelse?`<dt>Jobbeskrivelse</dt><dd>${esc(a.jobbeskrivelse)}</dd>`:''}</dl>
+  <button class="btn pri" data-write="${esc(id)}" style="margin:4px 0 6px">Skriv til ${esc(a.navn||id)}</button>
   <h3>Model</h3>
   <div class="mseg" role="group" aria-label="Lås model">${['auto','haiku','sonnet','opus'].map(m=>`<button data-lock="${m}" aria-pressed="${lock===m}">${m==='auto'?'Auto':M[m]}</button>`).join('')}</div>
   <div class="hint">${lock==='auto'?'Boss vælger model efter opgaven.':'Låst af dig. Boss bruger altid '+esc(M[lock]||lock)+'.'}</div>
   ${evs.length?'<h3>Seneste efterevalueringer</h3>'+evs.map(e=>`<div style="margin-bottom:10px;font-size:14px"><b>${esc(e.opgave||'')}</b>${e.karakter?` · ${esc(e.karakter)}/10`:''}<div class="meta">${esc(e.kunneBedre||e.gikGodt||'')}</div></div>`).join(''):''}
+  ${S.msgs.filter(m=>m.til===id).length?'<h3>Beskeder</h3><div class="card">'+S.msgs.filter(m=>m.til===id).slice(0,3).map(msgHTML).join('')+'</div>':''}
   ${logs.length?'<h3>Seneste i loggen</h3><div class="card rows">'+logs.map(rowHTML).join('')+'</div>':''}`;
  const wasOpen=$('#insp').classList.contains('on');
  $('#insp').classList.add('on');$('#scrim').classList.add('on');if(!wasOpen)$('#insp').focus();
 }
 function closeInsp(){$('#insp').classList.remove('on');$('#scrim').classList.remove('on');const id=selAgent;selAgent=null;renderOrg();
- const n=id&&document.querySelector(`.node[data-agent="${CSS.escape(id)}"]`);n&&n.focus()}
+ const n=id&&document.querySelector(`[data-info="${CSS.escape(id)}"]`);n&&n.focus()}
 async function setLock(v){const id=selAgent;if(!db||!id)return toast('Ikke forbundet');
  const a=S.ags.find(x=>x.id===id),prev=a?.modelLaas||'auto';if(prev===v)return;
  try{await db.doc('agenter/'+id).update({modelLaas:v});toast(v==='auto'?'Boss vælger model igen':'Låst til '+M[v],async()=>{try{await db.doc('agenter/'+id).update({modelLaas:prev})}catch(e){}})}
@@ -450,7 +610,9 @@ function route(){let t=location.hash.slice(1);if(!t){try{t=localStorage.getItem(
 
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g&&g.dataset.go){location.hash=g.dataset.go;scrollTo(0,0);return}
- const n=e.target.closest('.node[data-agent]');if(n){openAgent(n.dataset.agent);return}
+ const inf=e.target.closest('[data-info]');if(inf){openAgent(inf.dataset.info);return}
+ const wr=e.target.closest('[data-write]');if(wr){closeInsp();setPick('agent',wr.dataset.write);return}
+ const pk=e.target.closest('[data-pick]');if(pk){const [t,...r]=pk.dataset.pick.split(':');setPick(t,r.join(':'));return}
  const b=e.target.closest('[data-act]');if(b){answer(b.dataset.id,b.dataset.act);return}
  const lk=e.target.closest('[data-lock]');if(lk){setLock(lk.dataset.lock);return}
  const fs=e.target.closest('[data-f]');if(fs){fFilter=fs.dataset.f;document.querySelectorAll('#fseg button').forEach(x=>x.setAttribute('aria-pressed',x===fs));renderF();return}
@@ -459,18 +621,19 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('#insp').classList.contains('on'))closeInsp();
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-pick]')){e.preventDefault();const [t,...r]=e.target.dataset.pick.split(':');setPick(t,r.join(':'))}
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))location.hash=SECS[+e.key-1];
 });
 $('#lq').addEventListener('input',renderLog);
 $('#eagent').addEventListener('change',renderE);
 addEventListener('hashchange',route);
 
-function renderAll(){renderTop();renderOrg();renderRecent();renderF();renderE();renderS();renderLog();
+function renderAll(){renderTop();renderOrg();renderComposer();renderMsgs();renderRecent();renderF();renderE();renderS();renderLog();
  if(selAgent&&$('#insp').classList.contains('on')){const y=$('#insp').scrollTop;openAgent(selAgent);$('#insp').scrollTop=y}}
 route();renderAll();
-setInterval(()=>{renderTop();renderOrg();renderRecent()},60000);
+setInterval(()=>{renderTop();renderOrg();renderMsgs();renderRecent()},60000);
 
-let db=null,desk=null,seenF=null,seenE=null;
+let db=null,desk=null,seenF=null,seenE=null,seenA=null;
 function live(on,t){$('#ldot').classList.toggle('on',on);$('#ltxt').textContent=t}
 function sub(q,key,after){q.onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));S.ready[key]=true;live(true,'Live · opdateret '+new Date().toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}));after()},
  err=>{console.error(key,err);live(false,'Forbindelsen er afbrudt. Genindlæs siden.')})}
@@ -481,12 +644,15 @@ function notify(){
  seenF=ids;
  const es=new Set(S.log.filter(l=>l.niveau==='fejl'&&/E3|E4/.test(l.alvor||'')).map(l=>l.id));
  if(seenE)for(const id of es)if(!seenE.has(id)){const l=S.log.find(x=>x.id===id);desk.notification.show({body:'Alvorlig fejl hos '+nameOf(l?.agent)+': '+String(l?.tekst||'').slice(0,200)}).catch(()=>{})}
- seenE=es;desk.app?.dock?.setBadge(ids.size?String(ids.size):'').catch(()=>{});
+ seenE=es;
+ const ans=new Set(S.msgs.filter(m=>m.status==='svaret').map(m=>m.id));
+ if(seenA)for(const id of ans)if(!seenA.has(id)){const m=S.msgs.find(x=>x.id===id);desk.notification.show({body:(m?.tilNavn||'Agent')+' har svaret: '+String(m?.svar||'').slice(0,180)}).catch(()=>{})}
+ seenA=ans;desk.app?.dock?.setBadge(ids.size?String(ids.size):'').catch(()=>{});
 }
 (async()=>{
  const tm=setTimeout(()=>{if(!S.ready.ags)live(false,'Kan ikke nå data endnu')},10000);
  try{db=await claude.use('db')}catch(e){db=null}
- if(!db){clearTimeout(tm);live(false,'Log ind på Claude for live-data');S.ready.ags=S.ready.log=true;renderAll();return}
+ if(!db){clearTimeout(tm);live(false,'Log ind på Claude for live-data');S.ready.ags=S.ready.log=S.ready.msgs=true;renderAll();return}
  const after=()=>{clearTimeout(tm);renderAll();notify()};
  sub(db.collection('virksomheder'),'cos',after);
  sub(db.collection('agenter'),'ags',after);
@@ -494,6 +660,7 @@ function notify(){
  sub(db.collection('forslag').orderBy('tid','desc').limit(100),'fs',after);
  sub(db.collection('evalueringer').orderBy('tid','desc').limit(80),'ev',after);
  sub(db.collection('sandkasse').orderBy('tid','desc').limit(40),'sb',after);
+ sub(db.collection('beskeder').orderBy('tid','desc').limit(50),'msgs',after);
 })();
 
 function drawIcon(size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),k=size/256;

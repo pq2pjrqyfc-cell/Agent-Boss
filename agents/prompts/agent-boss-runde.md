@@ -1,7 +1,7 @@
 # Prompt til Boss' planlagte opgave (oprettet 14-12-2026 som trig_01DtyZgtmMYEEHHhbyvNgF3u)
 
 Navn: "Agent Boss – runde hver anden dag"
-Repo: pq2pjrqyfc-cell/Agent-Boss · Model: claude-opus-5-5
+Repo: pq2pjrqyfc-cell/Agent-Boss · Model: følger projektets indstilling; Boss vælger selv model pr. trin (boss-modelvalg)
 Forslag til tidspunkt: kl. 6:00 dansk tid hver anden dag
 (cron kan ikke "hver anden dag" præcist over månedsskift; brug `CRON_TZ=Europe/Copenhagen 0 6 */2 * *`,
 som kører på ulige datoer – to dage i træk ved månedsskift med 31 dage.)

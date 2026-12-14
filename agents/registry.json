@@ -8,7 +8,7 @@
     {
       "id": "personlig-assistent",
       "navn": "Personlig assistent",
-      "beskrivelse": "Mailsortering, eftermiddagstjek og jobstatus",
+      "beskrivelse": "Mailsortering",
       "raekkefoelge": 1
     },
     {
@@ -36,8 +36,8 @@
       "navn": "Agent Boss",
       "virksomhed": null,
       "type": "planlagt opgave + Claude Code-opsætning",
-      "model": "opus",
-      "plan": "Hver anden dag (tidspunkt afventer Mads' ja)",
+      "model": "auto",
+      "plan": "Hver anden dag kl. 6:00",
       "skills": [
         "boss-styring",
         "boss-modelvalg",
@@ -53,7 +53,8 @@
         "agentboss-skillvedligehold"
       ],
       "triggerId": null,
-      "jobbeskrivelse": "agents/jobbeskrivelser/agent-boss.md"
+      "jobbeskrivelse": "agents/jobbeskrivelser/agent-boss.md",
+      "modelBegrundelse": "Vælger model pr. opgave: Haiku til rutine, Sonnet til almindeligt arbejde, Opus kun til evalueringer, Sandkasse-domme og svær planlægning"
     },
     {
       "id": "sandkasse",
@@ -96,34 +97,6 @@
       ],
       "triggerId": "trig_01Qb7WMPGnx4nGxcVS2dXyUs",
       "jobbeskrivelse": "agents/jobbeskrivelser/ea-1-mailsortering.md"
-    },
-    {
-      "id": "ea-2-eftermiddagstjek",
-      "navn": "Eftermiddagstjek (EA-2)",
-      "virksomhed": "personlig-assistent",
-      "type": "planlagt opgave",
-      "model": "haiku",
-      "plan": "Dagligt 14:00 (ikke fundet blandt planlagte opgaver 14-12-2026)",
-      "skills": [
-        "mailagent-grundregler",
-        "vigtig-mail-tjek"
-      ],
-      "triggerId": "trig_01Vy6ptcWCmbbwha5eWErCym",
-      "jobbeskrivelse": "agents/jobbeskrivelser/ea-2-eftermiddagstjek.md"
-    },
-    {
-      "id": "ea-3-jobstatus",
-      "navn": "Jobstatus (EA-3)",
-      "virksomhed": "personlig-assistent",
-      "type": "planlagt opgave",
-      "model": "haiku",
-      "plan": "Søndag 10:00 (ikke fundet blandt planlagte opgaver 14-12-2026)",
-      "skills": [
-        "mailagent-grundregler",
-        "jobstatus-rapport"
-      ],
-      "triggerId": "trig_015szaub3tq7kv1JWvxGqF3n",
-      "jobbeskrivelse": "agents/jobbeskrivelser/ea-3-jobstatus.md"
     },
     {
       "id": "ar-1-ai-radar",

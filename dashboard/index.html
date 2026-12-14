@@ -4,428 +4,520 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Boss</title>
-<meta name="claude:search" content="Et live-kontrolpanel for en Agent Boss, der styrer AI-agenter i flere virksomheder. Øverst vises en pyramide med Boss, virksomhederne og deres agenter, hvad hver agent arbejder på lige nu og hvilken model den bruger. Faner for forbedringsforslag med Godkend og Afvis, efterevalueringer, Sandkasse-tests og en log over fejl og modelvalg.">
+<meta name="claude:search" content="Et live-kontrolpanel i Mac-app-stil for en Agent Boss, der styrer AI-agenter i flere virksomheder. Et organisationsdiagram viser Boss, virksomhederne og deres agenter med live-status og model, og et sidepanel viser detaljer om hver agent. Sidebar med Overblik, Forslag med Godkend og Afvis, Efterevalueringer, Sandkasse og Log.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0c1412);--ink:light-dark(#10201c,#e8f0ec);--mute:light-dark(#5a6b66,#9db0aa);
---line:light-dark(#dfe7e3,#22322e);--card:light-dark(#f5f8f6,#13201d);
---green:#00463c;--green2:#0a5a4d;--lime:#e6f5c8;--coral:#ff6f59;--amber:#f2b134;--ok:#3fbf7f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+ color-scheme:light dark;
+ --bg:#f2f2f7;--side:#ebebf0;--card:#fff;--card2:#f7f7fa;
+ --label:#1c1c1e;--label2:#5b5b61;--label3:#8a8a90;--sep:rgba(60,60,67,.16);--fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);
+ --accent:#0b6e5b;--accent-ink:#0a5f4f;--accent-soft:#e3f2ee;--on-accent:#fff;
+ --ok:#1f8a4c;--warn:#9a5c00;--warn-soft:#fff3df;--bad:#c62f2a;--bad-soft:#fde8e7;--run:#0a6fe0;
+ --haiku:#0f7b6c;--sonnet:#1d5fd1;--opus:#6a3fc1;
+ --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+ --r:14px;
+ --font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;
+ --font-d:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Display",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#000;--side:#161618;--card:#1c1c1e;--card2:#232326;
+ --label:#f5f5f7;--label2:#b4b4bb;--label3:#8d8d93;--sep:rgba(84,84,88,.55);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);
+ --accent:#3ccfab;--accent-ink:#5fe0c0;--accent-soft:#0f2b25;--on-accent:#00110d;
+ --ok:#30d158;--warn:#ffb340;--warn-soft:#33260f;--bad:#ff6961;--bad-soft:#3a1715;--run:#409cff;
+ --haiku:#4fd1bd;--sonnet:#7fb0ff;--opus:#c3a6ff;--shadow:none}}
+:root[data-theme=dark]{
+ --bg:#000;--side:#161618;--card:#1c1c1e;--card2:#232326;
+ --label:#f5f5f7;--label2:#b4b4bb;--label3:#8d8d93;--sep:rgba(84,84,88,.55);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);
+ --accent:#3ccfab;--accent-ink:#5fe0c0;--accent-soft:#0f2b25;--on-accent:#00110d;
+ --ok:#30d158;--warn:#ffb340;--warn-soft:#33260f;--bad:#ff6961;--bad-soft:#3a1715;--run:#409cff;
+ --haiku:#4fd1bd;--sonnet:#7fb0ff;--opus:#c3a6ff;--shadow:none;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
-button,select,textarea{font:inherit}
+body{margin:0;background:var(--bg);color:var(--label);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-d);margin:0;letter-spacing:-.01em}
+button,select,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header.top{background:var(--green);color:#fff;padding:22px 0 30px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.bar h1{font-size:clamp(30px,5vw,46px)}
-.sub{color:var(--lime);font-size:15px;margin-top:6px}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--lime)}
-.dot{width:10px;height:10px;border-radius:50%;background:#8aa;flex:none}
-.dot.on{background:#7dffb0;box-shadow:0 0 0 4px #7dffb033}
-.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid transparent;background:var(--lime);color:var(--green);font-weight:600}
-.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
-.btn.no{background:transparent;color:var(--coral);border-color:var(--coral)}
-.btn.yes{background:var(--green);color:#fff}
-.btn:disabled{opacity:.5;cursor:default}
-/* pyramid */
-.pyr{margin-top:26px;display:grid;gap:18px}
-.boss-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.node{background:#ffffff12;border:1px solid #ffffff2e;border-radius:14px;padding:12px 14px;color:#fff}
-.node.boss{background:var(--lime);color:var(--green);border:0;min-width:min(100%,340px);max-width:420px}
-.node.staff{background:#ffffff0d;max-width:300px}
-.node h3{font-size:20px}
-.node .role{font-size:13px;opacity:.8}
-.node .now{font-size:14px;margin-top:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font-size:13px;padding:2px 9px;border-radius:99px;background:#00000022;white-space:nowrap}
-.node.boss .chip{background:#00463c1a}
-.stem{height:18px;width:2px;background:#ffffff55;margin:0 auto}
-.cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.co{background:#00000026;border-radius:16px;padding:14px;border-top:4px solid var(--lime)}
-.co h2{font-size:22px;color:#fff}
-.co .desc{font-size:14px;color:var(--lime);margin:2px 0 10px}
-.ag{background:#ffffff10;border-radius:12px;padding:10px 12px;margin-top:8px;color:#fff;cursor:pointer;border:1px solid transparent;text-align:left;width:100%;display:block}
-.ag:hover{border-color:#ffffff40}
-.ag .nm{font-weight:600;display:flex;gap:8px;align-items:center}
-.ag .now{font-size:14px;color:#e9f3ee;margin-top:3px}
-.ag .meta{font-size:13px;color:#b9d2c9;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px}
-.st{width:10px;height:10px;border-radius:50%;flex:none;background:#9fb3ad}
-.st.arbejder{background:#7dffb0;animation:pulse 1.6s infinite}
-.st.fejl{background:var(--coral)}.st.venter{background:var(--amber)}.st.pause{background:#6c7d78}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #7dffb033}}
-@media(prefers-reduced-motion:reduce){.st.arbejder{animation:none}}
-.empty{color:var(--lime);font-size:15px;padding:12px 0}
-/* tabs */
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.scroll{overflow-x:auto;display:flex;gap:4px}
-.tab{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--green)}
-:root[data-theme=dark] .tab[aria-selected=true]{border-color:var(--lime)}
-.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--coral);color:#fff;font-size:13px;margin-left:6px;text-align:center}
-main{padding:24px 0 60px}
+:focus-visible{outline:3px solid var(--run);outline-offset:2px;border-radius:8px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--sep);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand canvas{width:34px;height:34px;border-radius:9px}
+.brand b{font-family:var(--font-d);font-size:17px;display:block;line-height:1.1}
+.brand span{font-size:12px;color:var(--label2)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--label);text-align:left;font-weight:500}
+.nav:hover{background:var(--fill)}
+.nav[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+.nav .cnt{margin-left:auto;font-size:12px;font-weight:600;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:var(--bad);color:#fff;display:grid;place-items:center}
+.nav[aria-current=page] .cnt{background:rgba(255,255,255,.28);color:inherit}
+.nav .cnt[hidden]{display:none}
+.mdl.auto{color:var(--ink-2,inherit);background:color-mix(in srgb,currentColor 10%,transparent)}
+.side-foot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--sep);font-size:12px;color:var(--label2);display:grid;gap:8px}
+.live{display:flex;align-items:center;gap:8px}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--label3);flex:none}
+.ldot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1320px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.top h1{font-size:clamp(26px,3vw,34px);font-weight:700}
+.top p{margin:4px 0 0;color:var(--label2);font-size:15px;max-width:70ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid transparent;background:var(--fill);color:var(--label);font-weight:600;font-size:14px}
+.btn:hover{background:var(--fill2)}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dng{background:transparent;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.btn:disabled{opacity:.45;cursor:default}
 section[hidden]{display:none}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:26px}
-.kpi{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
-.kpi b{display:block;font-family:"Inter Tight";font-size:34px}
-.kpi span{color:var(--mute);font-size:14px}
-.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-h2.sec{font-size:26px;margin:0 0 12px}
-.list{display:grid;gap:10px}
-.item{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
-.item h3{font-size:18px;margin-bottom:4px}
-.item p{margin:4px 0}
-.small{font-size:13px;color:var(--mute)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.tag{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
-.tag.bedre{background:#3fbf7f22;border-color:#3fbf7f}.tag.vaerre{background:#ff6f5922;border-color:var(--coral)}
-.tag.godkendt{background:var(--green);color:#fff;border:0}.tag.afvist{background:var(--coral);color:#fff;border:0}
-.loglist{list-style:none;margin:0;padding:0}
-.loglist li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
-.loglist time{color:var(--mute);font-size:13px;padding-top:2px}
-.lv{font-weight:600}.lv.fejl{color:var(--coral)}.lv.advarsel{color:#b37a00}.lv.model{color:var(--green2)}
-:root[data-theme=dark] .lv.model{color:#9fe3c8}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-select,textarea{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
-textarea{width:100%;min-height:60px}
-dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#0008}
-.dlg{padding:20px}
-.dlg dl{display:grid;grid-template-columns:8.5em 1fr;gap:6px 12px;margin:14px 0}
-.dlg dt{color:var(--mute)}
-.dlg dd{margin:0}
-.note{font-size:13px;color:var(--mute);margin-top:30px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--sep)}
+.h2{font-size:13px;font-weight:600;color:var(--label2);margin:0 0 10px 4px}
+
+.att{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:26px}
+.att .card{padding:14px 16px;display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%}
+button.card:hover{border-color:var(--fill2)}
+.att .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--fill);color:var(--label2)}
+.att .ico.a{background:var(--accent-soft);color:var(--accent-ink)}
+.att .ico.w{background:var(--warn-soft);color:var(--warn)}
+.att b{display:block;font-family:var(--font-d);font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.att span{font-size:13px;color:var(--label2)}
+
+.org{padding:22px 18px 20px;margin-bottom:26px}
+.org-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 18px}
+.org-head h2{font-size:18px}
+.org-head small{color:var(--label2);font-size:13px}
+.apex{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px}
+.node{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--sep);background:var(--card2);text-align:left;min-height:56px;width:100%;color:var(--label)}
+.node:hover{border-color:var(--fill2);background:var(--card)}
+.node.sel{outline:2px solid var(--accent);outline-offset:1px}
+.node.boss{background:var(--accent);color:var(--on-accent);border:0;width:auto;min-width:min(100%,330px);padding:14px 18px}
+.node.boss .sub{color:inherit;opacity:.88}
+.node.staff{width:auto;min-width:210px;max-width:270px;border-style:dashed}
+.ava{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;position:relative;background:var(--fill);color:var(--label)}
+.node.boss .ava{background:rgba(255,255,255,.22);color:inherit}
+.ava::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--card2);background:var(--label3)}
+.node.boss .ava::after{border-color:var(--accent)}
+.ava.arbejder::after{background:var(--run);animation:beat 1.5s ease-in-out infinite}
+.ava.klar::after{background:var(--ok)}.ava.fejl::after{background:var(--bad)}.ava.venter::after{background:var(--warn)}
+@keyframes beat{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--run) 30%,transparent)}}
+@media (prefers-reduced-motion:reduce){.ava.arbejder::after{animation:none}}
+.node .t{display:grid;gap:1px;flex:1}
+.node .nm{font-weight:600;font-size:14px;line-height:1.25}
+.node .sub{font-size:12.5px;color:var(--label2);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mdl{font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:6px;background:var(--fill);white-space:nowrap;align-self:flex-start}
+.mdl.haiku{color:var(--haiku);background:color-mix(in srgb,var(--haiku) 14%,transparent)}
+.mdl.sonnet{color:var(--sonnet);background:color-mix(in srgb,var(--sonnet) 14%,transparent)}
+.mdl.opus{color:var(--opus);background:color-mix(in srgb,var(--opus) 14%,transparent)}
+.node.boss .mdl{background:rgba(255,255,255,.22);color:inherit}
+.trunk{width:2px;height:22px;background:var(--sep);margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;position:relative;padding-top:22px}
+.cols::before{content:"";position:absolute;top:0;left:calc(100%/var(--n,4)/2);right:calc(100%/var(--n,4)/2);height:2px;background:var(--sep)}
+.col{position:relative;display:flex;flex-direction:column;gap:8px}
+.col::before{content:"";position:absolute;top:-22px;left:50%;width:2px;height:22px;background:var(--sep)}
+.co{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--fill);font-weight:600;font-size:14px;cursor:grab;user-select:none}
+.co small{font-weight:400;color:var(--label2);font-size:12px;display:block;line-height:1.3}
+.co .grip{margin-left:auto;color:var(--label3)}
+.col.drag{opacity:.45}.col.over .co{outline:2px dashed var(--accent);outline-offset:2px}
+.col .empty{font-size:13px;color:var(--label3);padding:6px 12px}
+@media (max-width:980px){
+ .cols{grid-template-columns:minmax(0,1fr);padding:0 0 0 20px}
+ .cols::before{top:0;bottom:16px;left:0;right:auto;width:2px;height:auto}
+ .col::before{top:20px;left:-20px;width:20px;height:2px}
+ .trunk{margin:0;height:16px}
+ .apex{justify-content:flex-start}
+}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
+@media (max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.rows{padding:4px 0}
+.row{display:grid;grid-template-columns:52px 22px minmax(0,1fr);gap:8px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--sep);font-size:14px}
+.row:last-child{border-bottom:0}
+.row time{color:var(--label2);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:1px}
+.lv{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}
+.lv svg{width:14px;height:14px}
+.lv.fejl{background:var(--bad-soft);color:var(--bad)}.lv.advarsel{background:var(--warn-soft);color:var(--warn)}
+.lv.model{background:color-mix(in srgb,var(--opus) 14%,transparent);color:var(--opus)}.lv.vejledning{background:var(--accent-soft);color:var(--accent-ink)}.lv.info{background:var(--fill);color:var(--label2)}
+.row b{font-weight:600}
+.row .why{color:var(--label2);font-size:13px}
+.empty-state{padding:28px 20px;text-align:center;color:var(--label2);font-size:14px}
+.empty-state svg{width:28px;height:28px;stroke:var(--label3);margin-bottom:6px}
+
+.prop{padding:16px 18px;display:grid;gap:10px}
+.prop+.prop{border-top:1px solid var(--sep)}
+.prop h3{font-size:16px;font-weight:600}
+.meta{font-size:12.5px;color:var(--label2);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--label2)}.kv dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--fill);color:var(--label2)}
+.chip svg{width:13px;height:13px}
+.chip.bedre,.chip.godkendt,.chip.udrullet{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chip.vaerre,.chip.afvist{background:var(--bad-soft);color:var(--bad)}
+textarea,input[type=search],select{width:100%;min-height:38px;border-radius:9px;border:1px solid var(--sep);background:var(--card2);padding:8px 10px;font-size:14px}
+textarea{min-height:64px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{border:0;background:none;min-height:32px;padding:0 14px;border-radius:7px;font-size:13px;font-weight:600;color:var(--label2)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools input{max-width:320px}
+.ev{padding:16px 18px;display:grid;gap:8px}
+.ev+.ev{border-top:1px solid var(--sep)}
+.score{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--label2)}
+.bar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;z-index:19}
+.scrim.on{opacity:1;pointer-events:auto}
+.insp{position:fixed;top:0;right:0;height:100vh;width:min(420px,100%);background:var(--card);border-left:1px solid var(--sep);box-shadow:-12px 0 40px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .32s cubic-bezier(.32,.72,0,1);overflow:auto;z-index:20;padding:20px 22px 40px;visibility:hidden}
+.insp.on{transform:none;visibility:visible}
+@media (prefers-reduced-motion:reduce){.insp,.scrim{transition:none}}
+.insp .x{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center}
+.insp h2{font-size:24px;margin:10px 0 2px}
+.insp .role{color:var(--label2);font-size:14px;margin-bottom:16px}
+.insp .now{background:var(--card2);border:1px solid var(--sep);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.insp .now small{display:block;font-size:12px;color:var(--label2);margin-bottom:2px}
+.insp h3{font-size:13px;color:var(--label2);font-weight:600;margin:20px 0 8px}
+.mseg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.mseg button{border:0;background:none;min-height:34px;border-radius:7px;font-size:13px;font-weight:600;color:var(--label2)}
+.mseg button[aria-pressed=true]{background:var(--card);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hint{font-size:12.5px;color:var(--label2);margin-top:6px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--label);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;font-size:14px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
+.sk{background:linear-gradient(90deg,var(--fill) 0,var(--fill2) 50%,var(--fill) 100%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px;height:56px}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:15;border-right:0;border-top:1px solid var(--sep);background:color-mix(in srgb,var(--side) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+ .brand,.side-foot{display:none}
+ .nav{flex:1;flex-direction:column;gap:2px;min-height:50px;padding:4px 2px;font-size:11px;justify-content:center;position:relative}
+ .nav[aria-current=page]{background:none;color:var(--accent-ink)}
+ .nav .cnt{position:absolute;top:2px;left:calc(50% + 6px);margin:0;height:17px;min-width:17px;font-size:11px;padding:0 5px}
+ .nav[aria-current=page] .cnt{background:var(--bad);color:#fff}
+ main{padding-bottom:100px}
+ .insp{top:auto;bottom:0;height:88vh;width:100%;border-left:0;border-radius:16px 16px 0 0;transform:translateY(102%)}
+}
 </style>
 </head>
 <body>
-<header class="top">
- <div class="wrap">
-  <div class="bar">
-   <div>
-    <h1>Agent Boss</h1>
-    <div class="sub" id="headline">Henter dine agenter…</div>
-   </div>
-   <div class="row" style="margin:0">
-    <span class="live"><span class="dot" id="livedot"></span><span id="livetxt">Forbinder</span></span>
-    <span id="deskslot"></span>
-   </div>
+<div class="app">
+ <aside aria-label="Navigation">
+  <div class="brand"><canvas id="logo" width="68" height="68" aria-hidden="true"></canvas><div><b>Agent Boss</b><span>Kontrolrum</span></div></div>
+  <button class="nav" data-go="overblik"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overblik</button>
+  <button class="nav" data-go="forslag"><svg class="i" viewBox="0 0 24 24"><path d="M4 13l4 4L20 5"/><path d="M4 7h7"/></svg>Forslag<span class="cnt" id="cntF" hidden></span></button>
+  <button class="nav" data-go="evalueringer"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Evalueringer</button>
+  <button class="nav" data-go="sandkasse"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/></svg>Sandkasse</button>
+  <button class="nav" data-go="log"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Log<span class="cnt" id="cntL" hidden></span></button>
+  <div class="side-foot">
+   <div class="live"><span class="ldot" id="ldot"></span><span id="ltxt">Forbinder…</span></div>
+   <div id="deskslot"></div>
   </div>
-  <div class="pyr" id="pyr" aria-live="polite"></div>
- </div>
-</header>
+ </aside>
 
-<nav class="tabs" aria-label="Faner">
- <div class="wrap scroll" role="tablist">
-  <button class="tab" role="tab" data-tab="overblik">Overblik</button>
-  <button class="tab" role="tab" data-tab="forslag">Forslag<span class="badge" id="fbadge" hidden></span></button>
-  <button class="tab" role="tab" data-tab="evalueringer">Efterevalueringer</button>
-  <button class="tab" role="tab" data-tab="sandkasse">Sandkasse</button>
-  <button class="tab" role="tab" data-tab="log">Log</button>
- </div>
-</nav>
-
-<main class="wrap">
- <section id="overblik">
-  <div class="kpis" id="kpis"></div>
-  <div class="cols">
-   <div>
-    <h2 class="sec">Seneste aktivitet</h2>
-    <ul class="loglist" id="recent"></ul>
+ <main>
+  <section id="overblik">
+   <div class="top"><div><h1 id="greet">Overblik</h1><p id="summary">Henter dine agenter…</p></div></div>
+   <div class="att" id="att"></div>
+   <div class="card org">
+    <div class="org-head"><h2>Organisation</h2><small>Træk i en virksomhed for at flytte den. Klik på en agent for detaljer.</small></div>
+    <div id="org"><div class="sk"></div></div>
    </div>
-   <div>
-    <h2 class="sec">Venter på dit svar</h2>
-    <div class="list" id="waiting"></div>
+   <div class="grid2">
+    <div><p class="h2">Seneste aktivitet</p><div class="card rows" id="recent"></div></div>
+    <div><p class="h2">Venter på dit svar</p><div class="card" id="waiting"></div></div>
    </div>
-  </div>
- </section>
+  </section>
 
- <section id="forslag" hidden>
-  <h2 class="sec">Forbedringsforslag</h2>
-  <p class="small">Boss har testet forslagene i Sandkassen. Intet bliver ændret, før du trykker Godkend. Små rettelser samles i søndagens ugepakke.</p>
-  <div class="filters">
-   <select id="ffilter" aria-label="Vis forslag">
-    <option value="afventer">Afventer dit svar</option>
-    <option value="alle">Alle</option>
-    <option value="godkendt">Godkendte</option>
-    <option value="afvist">Afviste</option>
-   </select>
-  </div>
-  <div class="list" id="flist"></div>
- </section>
+  <section id="forslag" hidden>
+   <div class="top"><div><h1>Forslag</h1><p>Testet i Sandkassen. Intet ændres, før du trykker Godkend. Små rettelser samles i søndagens ugepakke.</p></div></div>
+   <div class="seg" role="group" aria-label="Vis forslag" id="fseg">
+    <button data-f="afventer" aria-pressed="true">Venter</button><button data-f="godkendt" aria-pressed="false">Godkendt</button><button data-f="afvist" aria-pressed="false">Afvist</button><button data-f="alle" aria-pressed="false">Alle</button>
+   </div>
+   <div class="card" id="flist"></div>
+  </section>
 
- <section id="evalueringer" hidden>
-  <h2 class="sec">Efterevalueringer</h2>
-  <p class="small">Efter hver opgave skriver Boss, hvad der gik godt, hvad der kunne gøres bedre, hvordan og af hvem.</p>
-  <div class="list" id="elist"></div>
- </section>
+  <section id="evalueringer" hidden>
+   <div class="top"><div><h1>Efterevalueringer</h1><p>Efter hver opgave: hvad gik godt, hvad kunne være bedre, hvordan, og af hvem.</p></div></div>
+   <div class="tools"><select id="eagent" aria-label="Vælg agent" style="max-width:280px"></select></div>
+   <div class="card" id="elist"></div>
+  </section>
 
- <section id="sandkasse" hidden>
-  <h2 class="sec">Sandkasse Mode</h2>
-  <p class="small">Her tester Boss nye tilføjelser på en kopi af agenten og måler, om den bliver bedre eller dårligere.</p>
-  <div class="list" id="slist"></div>
- </section>
+  <section id="sandkasse" hidden>
+   <div class="top"><div><h1>Sandkasse</h1><p>Boss tester ændringer på en kopi af agenten og måler, om den bliver bedre eller dårligere.</p></div></div>
+   <div class="card" id="slist"></div>
+  </section>
 
- <section id="log" hidden>
-  <h2 class="sec">Log</h2>
-  <div class="filters">
-   <select id="lfilter" aria-label="Filtrér log">
-    <option value="">Alt</option>
-    <option value="fejl">Fejl</option>
-    <option value="advarsel">Advarsler</option>
-    <option value="model">Modelvalg</option>
-    <option value="vejledning">Vejledning på tværs</option>
-    <option value="info">Info</option>
-   </select>
-  </div>
-  <ul class="loglist" id="loglist"></ul>
- </section>
+  <section id="log" hidden>
+   <div class="top"><div><h1>Log</h1><p>Fejl, advarsler, modelvalg og vejledning mellem agenter.</p></div></div>
+   <div class="tools">
+    <div class="seg" role="group" aria-label="Filtrér log" id="lseg" style="margin:0">
+     <button data-l="" aria-pressed="true">Alt</button><button data-l="fejl" aria-pressed="false">Fejl</button><button data-l="advarsel" aria-pressed="false">Advarsler</button><button data-l="model" aria-pressed="false">Modelvalg</button><button data-l="vejledning" aria-pressed="false">Vejledning</button>
+    </div>
+    <input type="search" id="lq" placeholder="Søg i loggen" aria-label="Søg i loggen">
+   </div>
+   <div class="card rows" id="loglist"></div>
+  </section>
+ </main>
+</div>
 
- <p class="note" id="foot">Siden er privat og opdaterer sig selv, når en agent melder status.</p>
-</main>
-
-<dialog id="dlg"><div class="dlg" id="dlgbody"></div></dialog>
-<div class="toast" id="toast" role="status"></div>
+<div class="scrim" id="scrim"></div>
+<div class="insp" id="insp" role="dialog" aria-modal="true" aria-labelledby="ititle" tabindex="-1"></div>
+<div class="toast" id="toast" role="status"><span id="ttxt"></span><button id="tundo" hidden>Fortryd</button></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={cos:[],ags:[],log:[],fs:[],ev:[],sb:[],ready:{}};
-const MODELS={haiku:'Haiku',sonnet:'Sonnet',opus:'Opus'};
-const STAT={arbejder:'Arbejder',klar:'Klar',fejl:'Fejl',venter:'Venter',pause:'Pause'};
+const M={haiku:'Haiku',sonnet:'Sonnet',opus:'Opus',auto:'Auto'};
+const ST={arbejder:'Arbejder nu',klar:'Klar',fejl:'Fejl',venter:'Kræver opmærksomhed',pause:'Sat på pause'};
 const LV={fejl:'Fejl',advarsel:'Advarsel',model:'Modelvalg',vejledning:'Vejledning',info:'Info'};
+const RES={bedre:'Bedre i Sandkassen',vaerre:'Værre i Sandkassen',uaendret:'Uændret i Sandkassen','ikke-testet':'Ikke testet'};
+const IC={
+ fejl:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>',
+ advarsel:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/></svg>',
+ model:'<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+ vejledning:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 0 1 3 3v11l-4-3H4z"/></svg>',
+ info:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>',
+ check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
+ inbox:'<svg class="i" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>',
+ flask:'<svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>',
+ bolt:'<svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+ people:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2 1-4 4-4 1.7 0 2 .5 2 .5"/></svg>',
+ lock:'<svg class="i" viewBox="0 0 24 24" style="width:11px;height:11px;margin-left:3px;vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ grip:'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>',
+ x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const ms=v=>typeof v==='number'?v:(v&&v.toMillis?v.toMillis():Date.parse(v)||0);
-function ago(v){const t=ms(v);if(!t)return '';const m=Math.round((Date.now()-t)/60000);
- if(m<1)return 'lige nu';if(m<60)return m+' min siden';const h=Math.round(m/60);if(h<24)return h+' t siden';
+function ago(v){const t=ms(v);if(!t)return'';const m=Math.round((Date.now()-t)/6e4);
+ if(m<1)return'lige nu';if(m<60)return m+' min siden';const h=Math.round(m/60);if(h<24)return h+' t siden';const d=Math.round(h/24);if(d<7)return d+(d===1?' dag':' dage')+' siden';
  return new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
-function hhmm(v){const t=ms(v);if(!t)return '';const d=new Date(t);
- return Date.now()-t<864e5?d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
-function modelOf(a){return a.modelLaas&&a.modelLaas!=='auto'?a.modelLaas:a.model}
-function statusOf(a){let s=a.status||'klar';
- if(s==='arbejder'&&Date.now()-ms(a.sidstAktiv)>2*36e5)s='venter';return s}
+function clock(v){const t=ms(v);if(!t)return'';const d=new Date(t),n=new Date();
+ return d.toDateString()===n.toDateString()?d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
+const modelOf=a=>a.modelLaas&&a.modelLaas!=='auto'?a.modelLaas:a.model;
+function stOf(a){let s=a.status||'klar';if(s==='arbejder'&&Date.now()-ms(a.sidstAktiv)>2*36e5)s='venter';return s}
+const nameOf=id=>{const a=S.ags.find(x=>x.id===id);return a?a.navn:(id||'')};
+const initials=n=>String(n||'?').replace(/\(.*?\)/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const pending=()=>S.fs.filter(f=>(f.status||'afventer')==='afventer');
+const recentWarn=()=>S.log.filter(l=>(l.niveau==='fejl'||l.niveau==='advarsel')&&Date.now()-ms(l.tid)<7*864e5);
 
-/* ---------- pyramid ---------- */
-function agentBtn(a){
- const s=statusOf(a),m=modelOf(a);
- return `<button class="ag" data-agent="${esc(a.id)}">
-  <span class="nm"><span class="st ${esc(s)}" title="${esc(STAT[s]||s)}"></span>${esc(a.navn||a.id)}</span>
-  <span class="now">${esc(a.nu||(s==='arbejder'?'Arbejder…':'Ingen opgave lige nu'))}${a.trin?' · '+esc(a.trin):''}</span>
-  <span class="meta">${m?`<span>${esc(MODELS[m]||m)}${a.modelLaas&&a.modelLaas!=='auto'?' (låst)':''}</span>`:''}${a.plan?`<span>${esc(a.plan)}</span>`:''}${a.sidstAktiv?`<span>${esc(ago(a.sidstAktiv))}</span>`:''}</span>
+let undoFn=null;
+function toast(t,undo){$('#ttxt').textContent=t;undoFn=undo||null;$('#tundo').hidden=!undo;const e=$('#toast');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');undoFn=null},undo?6000:2800)}
+$('#tundo').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f&&f()};
+
+function greet(){const h=new Date().getHours();return h<5?'God nat':h<10?'Godmorgen':h<12?'God formiddag':h<18?'God eftermiddag':'God aften'}
+function renderTop(){
+ const w=S.ags.filter(a=>stOf(a)==='arbejder').length,p=pending().length,e=recentWarn().length;
+ $('#greet').textContent=greet()+', Mads';
+ $('#summary').textContent=S.ready.ags?`${p?p+' forslag venter på dit svar':'Intet venter på dig'} · ${w?w+(w===1?' agent arbejder':' agenter arbejder')+' lige nu':'ingen agenter arbejder lige nu'}.`:'Henter dine agenter…';
+ const boss=S.ags.find(a=>a.id==='agent-boss');
+ const card=(go,ico,svg,n,t,sub)=>`<${go?'button':'div'} class="card" ${go?`data-go="${go}"`:''}><span class="ico ${ico}">${svg}</span><span><b>${n}</b><span>${esc(t)}</span>${sub?`<span style="display:block;font-size:12px;margin-top:2px">${esc(sub)}</span>`:''}</span></${go?'button':'div'}>`;
+ $('#att').innerHTML=card('forslag','a',IC.inbox,p,p===1?'forslag venter på dig':'forslag venter på dig')
+  +card('log',e?'w':'',IC.advarsel,e,'fejl og advarsler i 7 dage')
+  +card('','',IC.bolt,w,'agenter arbejder nu',boss?.nu?'Boss: '+boss.nu:'')
+  +card('','',IC.people,S.ags.length,`agenter i ${S.cos.length} virksomheder`,boss?.plan?'Boss kører '+boss.plan.toLowerCase():'');
+ const c1=$('#cntF');c1.hidden=!p;c1.textContent=p;
+ const ce=S.log.filter(l=>l.niveau==='fejl'&&Date.now()-ms(l.tid)<7*864e5).length,c2=$('#cntL');c2.hidden=!ce;c2.textContent=ce;
+}
+let selAgent=null;
+function nodeHTML(a,cls=''){
+ const s=stOf(a),m=modelOf(a),locked=a.modelLaas&&a.modelLaas!=='auto';
+ const sub=a.nu||(s==='arbejder'?'Arbejder…':a.plan||a.rolle||'');
+ return `<button class="node ${cls} ${selAgent===a.id?'sel':''}" data-agent="${esc(a.id)}" aria-label="${esc(a.navn)}, ${esc(ST[s]||s)}">
+  <span class="ava ${esc(s)}" aria-hidden="true">${esc(initials(a.navn))}</span>
+  <span class="t"><span class="nm">${esc(a.navn||a.id)}</span><span class="sub">${esc(sub)}${a.trin?' · '+esc(a.trin):''}</span></span>
+  ${m?`<span class="mdl ${esc(m)}" title="${locked?'Låst af dig':'Valgt af Boss'}">${esc(M[m]||m)}${locked?IC.lock:''}</span>`:''}
  </button>`}
-function renderPyr(){
- const el=$('#pyr');
- if(!S.ready.ags){el.innerHTML='<div class="empty">Henter…</div>';return}
- const boss=S.ags.find(a=>a.id==='agent-boss')||{id:'agent-boss',navn:'Agent Boss'};
+function renderOrg(){
+ const el=$('#org');if(!S.ready.ags){el.innerHTML='<div class="sk"></div>';return}
+ const boss=S.ags.find(a=>a.id==='agent-boss')||{id:'agent-boss',navn:'Agent Boss',rolle:'Ikke registreret endnu'};
  const staff=S.ags.filter(a=>a.virksomhed==='boss'&&a.id!=='agent-boss');
- const cos=[...S.cos].sort((a,b)=>(a.raekkefoelge??99)-(b.raekkefoelge??99)||String(a.navn).localeCompare(b.navn));
+ const cos=[...S.cos].sort((a,b)=>(a.raekkefoelge??99)-(b.raekkefoelge??99)||String(a.navn).localeCompare(b.navn,'da'));
  const known=new Set(cos.map(c=>c.id));
  const orphans=S.ags.filter(a=>a.virksomhed&&a.virksomhed!=='boss'&&!known.has(a.virksomhed));
- if(orphans.length)cos.push({id:'_ukendt',navn:'Uden virksomhed',beskrivelse:'Agenter der peger på en virksomhed, som ikke er registreret'});
- const bs=statusOf(boss),bm=modelOf(boss);
- let h=`<div class="boss-row">
-  <button class="node boss ag" data-agent="agent-boss" style="color:var(--green)">
-   <span class="role">Øverst i pyramiden</span>
-   <h3 style="display:flex;gap:8px;align-items:center"><span class="st ${esc(bs)}"></span>${esc(boss.navn||'Agent Boss')}</h3>
-   <span class="now" style="display:block">${esc(boss.nu||'Ingen runde i gang')}</span>
-   <span class="chips">${bm?`<span class="chip">${esc(MODELS[bm]||bm)}</span>`:''}${boss.plan?`<span class="chip">${esc(boss.plan)}</span>`:''}${boss.sidstAktiv?`<span class="chip">${esc(ago(boss.sidstAktiv))}</span>`:''}</span>
-  </button>
-  ${staff.map(a=>`<div class="node staff">${agentBtn(a)}</div>`).join('')}
- </div><div class="stem"></div>`;
- if(!cos.length)h+='<div class="empty">Ingen virksomheder registreret endnu. Når Boss eller en agent registrerer sig, dukker den op her af sig selv.</div>';
- h+='<div class="cos">'+cos.map(c=>{
-  const ags=S.ags.filter(a=>c.id==='_ukendt'?orphans.includes(a):a.virksomhed===c.id)
-   .sort((a,b)=>String(a.navn).localeCompare(b.navn));
-  return `<div class="co"><h2>${esc(c.navn||c.id)}</h2><div class="desc">${esc(c.beskrivelse||'')}</div>
-   ${ags.length?ags.map(agentBtn).join(''):'<div class="small" style="color:var(--lime)">Ingen agenter endnu</div>'}</div>`}).join('')+'</div>';
+ if(orphans.length)cos.push({id:'_x',navn:'Uden virksomhed',beskrivelse:'Agenter uden registreret virksomhed'});
+ let h=`<div class="apex">${nodeHTML(boss,'boss')}${staff.map(a=>nodeHTML(a,'staff')).join('')}</div>`;
+ if(!cos.length){el.innerHTML=h+'<div class="empty-state">Ingen virksomheder endnu. Nye dukker op her af sig selv.</div>';return}
+ h+=`<div class="trunk"></div><div class="cols" style="--n:${cos.length}">`+cos.map(c=>{
+  const ags=S.ags.filter(a=>c.id==='_x'?orphans.includes(a):a.virksomhed===c.id).sort((a,b)=>String(a.navn).localeCompare(b.navn,'da'));
+  return `<div class="col" data-co="${esc(c.id)}" ${c.id!=='_x'?'draggable="true"':''}>
+   <div class="co"><span>${esc(c.navn||c.id)}<small>${esc(c.beskrivelse||'')}</small></span>${c.id!=='_x'?`<span class="grip" aria-hidden="true">${IC.grip}</span>`:''}</div>
+   ${ags.length?ags.map(a=>nodeHTML(a)).join(''):'<div class="empty">Ingen agenter endnu</div>'}
+  </div>`}).join('')+'</div>';
  el.innerHTML=h;
- const working=S.ags.filter(a=>statusOf(a)==='arbejder').length,errs=S.ags.filter(a=>statusOf(a)==='fejl').length;
- $('#headline').textContent=`${S.cos.length} virksomheder · ${S.ags.length} agenter · ${working} arbejder nu`+(errs?` · ${errs} med fejl`:'');
 }
-
-/* ---------- overview ---------- */
-function renderKpis(){
- const wk=Date.now()-7*864e5;
- const open=S.fs.filter(f=>(f.status||'afventer')==='afventer').length;
- const errs=S.log.filter(l=>l.niveau==='fejl'&&ms(l.tid)>wk).length;
- const evs=S.ev.filter(e=>ms(e.tid)>wk).length;
- const sb=S.sb.filter(s=>s.status==='koerer').length;
- const k=[[S.ags.filter(a=>statusOf(a)==='arbejder').length,'agenter arbejder nu'],[open,'forslag venter på dig'],[evs,'efterevalueringer i 7 dage'],[errs,'fejl i 7 dage'],[sb,'tests i Sandkassen nu']];
- $('#kpis').innerHTML=k.map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
- const b=$('#fbadge');b.hidden=!open;b.textContent=open;
-}
-function logItem(l){return `<li><time>${esc(hhmm(l.tid))}</time><div><span class="lv ${esc(l.niveau)}">${esc(LV[l.niveau]||l.niveau||'Info')}${l.alvor?' '+esc(l.alvor):''}</span> · <b>${esc(agentName(l.agent))}</b> ${esc(l.tekst)}${l.model?` <span class="small">(${esc(MODELS[l.model]||l.model)}${l.begrundelse?': '+esc(l.begrundelse):''})</span>`:''}</div></li>`}
-function agentName(id){const a=S.ags.find(x=>x.id===id);return a?a.navn:(id||'')}
+function rowHTML(l){const lv=LV[l.niveau]?l.niveau:'info';
+ return `<div class="row"><time>${esc(clock(l.tid))}</time><span class="lv ${lv}" title="${esc(LV[lv])}">${IC[lv]}</span>
+ <div><b>${esc(nameOf(l.agent))}</b>${l.alvor?` <span class="chip ${lv==='fejl'?'vaerre':''}" style="padding:1px 7px">${esc(l.alvor)}</span>`:''}<div>${esc(l.tekst)}</div>${l.model?`<div class="why">${esc(M[l.model]||l.model)}${l.begrundelse?': '+esc(l.begrundelse):''}</div>`:''}</div></div>`}
+const emptyHTML=(t,svg=IC.check)=>`<div class="empty-state">${svg}<div>${esc(t)}</div></div>`;
 function renderRecent(){
- $('#recent').innerHTML=S.log.slice(0,12).map(logItem).join('')||'<li><span></span><span class="small">Ingen aktivitet endnu.</span></li>';
- const w=S.fs.filter(f=>(f.status||'afventer')==='afventer').slice(0,4);
- $('#waiting').innerHTML=w.length?w.map(fItem).join(''):'<p class="small">Intet venter på dig lige nu.</p>';
+ $('#recent').innerHTML=S.ready.log?(S.log.slice(0,8).map(rowHTML).join('')||emptyHTML('Ingen aktivitet endnu.')):'<div style="padding:12px"><div class="sk"></div></div>';
+ const p=pending();
+ $('#waiting').innerHTML=p.length?p.slice(0,3).map(propHTML).join('')+(p.length>3?`<div style="padding:12px 18px"><button class="btn" data-go="forslag">Se alle ${p.length}</button></div>`:''):emptyHTML('Intet venter på dig lige nu.');
 }
 
-/* ---------- proposals ---------- */
-const SBR={bedre:'Sandkasse: bedre',vaerre:'Sandkasse: værre',uaendret:'Sandkasse: uændret','ikke-testet':'Ikke testet endnu'};
-function fItem(f){
- const st=f.status||'afventer';
- return `<div class="item" data-f="${esc(f.id)}">
-  <h3>${esc(f.titel||'Forslag')}</h3>
-  <div class="small">Til ${esc(agentName(f.agent))} · ${esc(ago(f.tid))}${f.lille?' · lille rettelse (ugepakke)':''}</div>
-  ${f.hvad?`<p><b>Hvad:</b> ${esc(f.hvad)}</p>`:''}
-  ${f.hvorfor?`<p><b>Hvorfor:</b> ${esc(f.hvorfor)}</p>`:''}
-  ${f.maaling?`<p><b>Måling:</b> ${esc(f.maaling)}</p>`:''}
-  <div class="row">
-   ${f.sandkasse?`<span class="tag ${esc(f.sandkasse)}">${esc(SBR[f.sandkasse]||f.sandkasse)}</span>`:''}
-   ${f.anbefaling?`<span class="tag">Boss anbefaler: ${esc(f.anbefaling)}</span>`:''}
-   ${st!=='afventer'?`<span class="tag ${esc(st)}">${esc(st[0].toUpperCase()+st.slice(1))}${f.besvaret?' '+esc(ago(f.besvaret)):''}</span>`:''}
-  </div>
-  ${st==='afventer'?`<textarea placeholder="Kommentar til Boss (valgfri)" aria-label="Kommentar" data-c="${esc(f.id)}"></textarea>
-  <div class="row"><button class="btn yes" data-act="godkendt" data-id="${esc(f.id)}">Godkend</button><button class="btn no" data-act="afvist" data-id="${esc(f.id)}">Afvis</button></div>`:(f.kommentar?`<p class="small">Din kommentar: ${esc(f.kommentar)}</p>`:'')}
+let fFilter='afventer';
+function propHTML(f){const st=f.status||'afventer';
+ return `<div class="prop">
+  <div><h3>${esc(f.titel||'Forslag')}</h3><div class="meta"><span>Til ${esc(nameOf(f.agent))}</span><span>${esc(ago(f.tid))}</span>${f.lille?'<span>Lille rettelse · ugepakke</span>':''}</div></div>
+  <dl class="kv">${f.hvad?`<dt>Hvad</dt><dd>${esc(f.hvad)}</dd>`:''}${f.hvorfor?`<dt>Hvorfor</dt><dd>${esc(f.hvorfor)}</dd>`:''}${f.maaling?`<dt>Måling</dt><dd>${esc(f.maaling)}</dd>`:''}</dl>
+  <div class="chips">${f.sandkasse?`<span class="chip ${esc(f.sandkasse)}">${IC.flask}${esc(RES[f.sandkasse]||f.sandkasse)}</span>`:''}${f.anbefaling?`<span class="chip">Boss anbefaler: ${esc(f.anbefaling)}</span>`:''}${st!=='afventer'?`<span class="chip ${esc(st)}">${esc(st[0].toUpperCase()+st.slice(1))}${f.besvaret?' '+esc(ago(f.besvaret)):''}</span>`:''}</div>
+  ${st==='afventer'?`<textarea data-c="${esc(f.id)}" placeholder="Kommentar til Boss (valgfri)" aria-label="Kommentar til Boss"></textarea>
+   <div class="acts"><button class="btn pri" data-act="godkendt" data-id="${esc(f.id)}">${IC.check}Godkend</button><button class="btn dng" data-act="afvist" data-id="${esc(f.id)}">Afvis</button></div>`:(f.kommentar?`<div class="meta">Din kommentar: ${esc(f.kommentar)}</div>`:'')}
  </div>`}
 function renderF(){
- const v=$('#ffilter').value;
- const l=S.fs.filter(f=>v==='alle'||(f.status||'afventer')===v);
- $('#flist').innerHTML=l.map(fItem).join('')||'<p class="small">Ingen forslag her.</p>';
+ const l=S.fs.filter(f=>fFilter==='alle'||(f.status||'afventer')===fFilter||(fFilter==='godkendt'&&f.status==='udrullet'));
+ $('#flist').innerHTML=l.map(propHTML).join('')||emptyHTML(fFilter==='afventer'?'Ingen forslag venter. Boss lægger nye her efter sin runde.':'Ingen forslag her.',IC.inbox);
 }
-async function answer(id,status,btn){
- if(!db){toast('Ikke forbundet');return}
+async function answer(id,status){
+ if(!db)return toast('Ikke forbundet');
  const box=document.querySelector(`[data-c="${CSS.escape(id)}"]`);
  const data={status,besvaret:Date.now()};if(box&&box.value.trim())data.kommentar=box.value.trim();
- document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(b=>b.disabled=true);
- try{await db.doc('forslag/'+id).update(data);toast(status==='godkendt'?'Godkendt. Boss ruller det ud ved næste runde.':'Afvist. Boss lader det være.')}
- catch(e){console.error(e);toast('Kunne ikke gemme. Prøv igen.');document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(b=>b.disabled=false)}
+ const btns=()=>document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`);
+ btns().forEach(b=>b.disabled=true);
+ try{await db.doc('forslag/'+id).update(data);
+  toast(status==='godkendt'?'Godkendt. Boss ruller det ud ved næste runde.':'Afvist. Boss lader det være.',async()=>{
+   try{await db.doc('forslag/'+id).update({status:'afventer',besvaret:0});toast('Fortrudt')}catch(e){toast('Kunne ikke fortryde')}})}
+ catch(e){console.error(e);toast('Kunne ikke gemme. Prøv igen.');btns().forEach(b=>b.disabled=false)}
 }
 
-/* ---------- evaluations, sandbox, log ---------- */
 function renderE(){
- $('#elist').innerHTML=S.ev.map(e=>`<div class="item"><h3>${esc(e.opgave||'Opgave')}</h3>
-  <div class="small">${esc(agentName(e.agent))} · ${esc(ago(e.tid))}${e.model?' · '+esc(MODELS[e.model]||e.model):''}${e.karakter?' · karakter '+esc(e.karakter)+'/10':''}</div>
-  ${e.gikGodt?`<p><b>Gik godt:</b> ${esc(e.gikGodt)}</p>`:''}
-  ${e.kunneBedre?`<p><b>Kunne gøres bedre:</b> ${esc(e.kunneBedre)}</p>`:''}
-  ${e.hvordan?`<p><b>Hvordan:</b> ${esc(e.hvordan)}</p>`:''}
-  ${e.hvem?`<p><b>Hvem:</b> ${esc(e.hvem)}</p>`:''}
- </div>`).join('')||'<p class="small">Ingen efterevalueringer endnu. De kommer efter hver opgave.</p>';
+ const sel=$('#eagent'),cur=sel.value,ids=[...new Set(S.ev.map(e=>e.agent))];
+ sel.innerHTML='<option value="">Alle agenter</option>'+ids.map(i=>`<option value="${esc(i)}">${esc(nameOf(i))}</option>`).join('');sel.value=ids.includes(cur)?cur:'';
+ const l=S.ev.filter(e=>!sel.value||e.agent===sel.value);
+ $('#elist').innerHTML=l.map(e=>`<div class="ev"><div><h3 style="font-size:16px">${esc(e.opgave||'Opgave')}</h3><div class="meta"><span>${esc(nameOf(e.agent))}</span><span>${esc(ago(e.tid))}</span>${e.model?`<span class="mdl ${esc(e.model)}">${esc(M[e.model]||e.model)}</span>`:''}</div></div>
+  ${e.karakter?`<div class="score"><span class="bar"><i style="width:${Math.max(0,Math.min(10,+e.karakter||0))*10}%"></i></span>${esc(e.karakter)}/10</div>`:''}
+  <dl class="kv">${e.gikGodt?`<dt>Gik godt</dt><dd>${esc(e.gikGodt)}</dd>`:''}${e.kunneBedre?`<dt>Kunne være bedre</dt><dd>${esc(e.kunneBedre)}</dd>`:''}${e.hvordan?`<dt>Hvordan</dt><dd>${esc(e.hvordan)}</dd>`:''}${e.hvem?`<dt>Hvem</dt><dd>${esc(e.hvem)}</dd>`:''}</dl></div>`).join('')||emptyHTML('Ingen efterevalueringer endnu. De kommer efter hver opgave.',IC.info);
 }
 function renderS(){
- $('#slist').innerHTML=S.sb.map(s=>`<div class="item"><h3>${esc(s.aendring||'Test')}</h3>
-  <div class="small">${esc(agentName(s.agent))} · ${esc(ago(s.tid))} · ${s.status==='koerer'?'Tester nu':'Færdig'}</div>
-  ${s.foer?`<p><b>Før:</b> ${esc(s.foer)}</p>`:''}${s.efter?`<p><b>Efter:</b> ${esc(s.efter)}</p>`:''}
-  ${s.dom?`<p><b>Dom:</b> ${esc(s.dom)}</p>`:''}
-  ${s.resultat?`<div class="row"><span class="tag ${esc(s.resultat)}">${esc(SBR[s.resultat]||s.resultat)}</span></div>`:''}
- </div>`).join('')||'<p class="small">Ingen tests i Sandkassen endnu.</p>';
+ $('#slist').innerHTML=S.sb.map(s=>`<div class="ev"><div><h3 style="font-size:16px">${esc(s.aendring||'Test')}</h3><div class="meta"><span>${esc(nameOf(s.agent))}</span><span>${esc(ago(s.tid))}</span><span>${s.status==='koerer'?'Tester nu':'Færdig'}</span></div></div>
+  <dl class="kv">${s.foer?`<dt>Før</dt><dd>${esc(s.foer)}</dd>`:''}${s.efter?`<dt>Efter</dt><dd>${esc(s.efter)}</dd>`:''}${s.dom?`<dt>Dom</dt><dd>${esc(s.dom)}</dd>`:''}</dl>
+  ${s.resultat?`<div class="chips"><span class="chip ${esc(s.resultat)}">${IC.flask}${esc(RES[s.resultat]||s.resultat)}</span></div>`:''}</div>`).join('')||emptyHTML('Ingen tests endnu. Boss tester her, før han foreslår noget.',IC.flask);
 }
-function renderLog(){
- const v=$('#lfilter').value;
- $('#loglist').innerHTML=S.log.filter(l=>!v||l.niveau===v).map(logItem).join('')||'<li><span></span><span class="small">Intet i loggen.</span></li>';
-}
+let lFilter='';
+function renderLog(){const q=$('#lq').value.trim().toLowerCase();
+ const l=S.log.filter(x=>(!lFilter||x.niveau===lFilter)&&(!q||(nameOf(x.agent)+' '+x.tekst).toLowerCase().includes(q)));
+ $('#loglist').innerHTML=l.map(rowHTML).join('')||emptyHTML('Intet at vise.')}
 
-/* ---------- agent dialog ---------- */
 function openAgent(id){
- const a=S.ags.find(x=>x.id===id)||{id,navn:id};
- const s=statusOf(a);
- const evs=S.ev.filter(e=>e.agent===id).slice(0,3);
- $('#dlgbody').innerHTML=`<h2 style="font-size:28px">${esc(a.navn||id)}</h2>
-  <div class="small">${esc(a.rolle||'')}</div>
-  <dl>
-   <dt>Status</dt><dd>${esc(STAT[s]||s)}${a.sidstAktiv?' · '+esc(ago(a.sidstAktiv)):''}</dd>
-   <dt>Arbejder på</dt><dd>${esc(a.nu||'Intet lige nu')}${a.trin?' ('+esc(a.trin)+')':''}</dd>
-   <dt>Model nu</dt><dd>${esc(MODELS[a.model]||a.model||'Ikke meldt')}${a.modelBegrundelse?' · '+esc(a.modelBegrundelse):''}</dd>
-   <dt>Kører</dt><dd>${esc(a.plan||'Når Boss beder om det')}</dd>
+ selAgent=id;renderOrg();
+ const a=S.ags.find(x=>x.id===id)||{id,navn:id};const s=stOf(a),lock=a.modelLaas||'auto';
+ const evs=S.ev.filter(e=>e.agent===id).slice(0,3),logs=S.log.filter(l=>l.agent===id).slice(0,4);
+ const co=S.cos.find(c=>c.id===a.virksomhed);
+ $('#insp').innerHTML=`<button class="x" id="iclose" aria-label="Luk">${IC.x}</button>
+  <div class="ava ${esc(s)}" style="width:48px;height:48px;font-size:15px" aria-hidden="true">${esc(initials(a.navn))}</div>
+  <h2 id="ititle">${esc(a.navn||id)}</h2>
+  <div class="role">${esc(a.rolle||'')}${co?' · '+esc(co.navn):a.virksomhed==='boss'?' · Boss\' stab':''}</div>
+  <div class="now"><small>${esc(ST[s]||s)}${a.sidstAktiv?' · '+esc(ago(a.sidstAktiv)):''}</small>${esc(a.nu||'Ingen opgave lige nu')}${a.trin?` <span class="meta" style="display:inline">(${esc(a.trin)})</span>`:''}</div>
+  <dl class="kv"><dt>Kører</dt><dd>${esc(a.plan||'Når Boss beder om det')}</dd>
+   <dt>Model nu</dt><dd>${a.model?`<span class="mdl ${esc(a.model)}">${esc(M[a.model]||a.model)}</span> `:'Ikke meldt '}${a.modelBegrundelse?esc(a.modelBegrundelse):''}</dd>
    <dt>Skills</dt><dd>${esc((a.skills||[]).join(', ')||'Ingen registreret')}</dd>
-   ${a.jobbeskrivelse?`<dt>Jobbeskrivelse</dt><dd>${esc(a.jobbeskrivelse)}</dd>`:''}
-  </dl>
-  <label for="lock"><b>Lås model</b></label>
-  <div class="row" style="margin-top:6px"><select id="lock" data-agent="${esc(id)}">
-   ${['auto','haiku','sonnet','opus'].map(m=>`<option value="${m}" ${(a.modelLaas||'auto')===m?'selected':''}>${m==='auto'?'Automatisk (Boss vælger)':MODELS[m]}</option>`).join('')}
-  </select></div>
-  ${evs.length?`<h3 style="margin-top:18px;font-size:18px">Seneste efterevalueringer</h3>`+evs.map(e=>`<p class="small"><b>${esc(e.opgave||'')}</b>: ${esc(e.kunneBedre||e.gikGodt||'')}</p>`).join(''):''}
-  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dlgclose">Luk</button></div>`;
- $('#dlg').showModal();
+   ${a.jobbeskrivelse?`<dt>Jobbeskrivelse</dt><dd>${esc(a.jobbeskrivelse)}</dd>`:''}</dl>
+  <h3>Model</h3>
+  <div class="mseg" role="group" aria-label="Lås model">${['auto','haiku','sonnet','opus'].map(m=>`<button data-lock="${m}" aria-pressed="${lock===m}">${m==='auto'?'Auto':M[m]}</button>`).join('')}</div>
+  <div class="hint">${lock==='auto'?'Boss vælger model efter opgaven.':'Låst af dig. Boss bruger altid '+esc(M[lock]||lock)+'.'}</div>
+  ${evs.length?'<h3>Seneste efterevalueringer</h3>'+evs.map(e=>`<div style="margin-bottom:10px;font-size:14px"><b>${esc(e.opgave||'')}</b>${e.karakter?` · ${esc(e.karakter)}/10`:''}<div class="meta">${esc(e.kunneBedre||e.gikGodt||'')}</div></div>`).join(''):''}
+  ${logs.length?'<h3>Seneste i loggen</h3><div class="card rows">'+logs.map(rowHTML).join('')+'</div>':''}`;
+ const wasOpen=$('#insp').classList.contains('on');
+ $('#insp').classList.add('on');$('#scrim').classList.add('on');if(!wasOpen)$('#insp').focus();
 }
+function closeInsp(){$('#insp').classList.remove('on');$('#scrim').classList.remove('on');const id=selAgent;selAgent=null;renderOrg();
+ const n=id&&document.querySelector(`.node[data-agent="${CSS.escape(id)}"]`);n&&n.focus()}
+async function setLock(v){const id=selAgent;if(!db||!id)return toast('Ikke forbundet');
+ const a=S.ags.find(x=>x.id===id),prev=a?.modelLaas||'auto';if(prev===v)return;
+ try{await db.doc('agenter/'+id).update({modelLaas:v});toast(v==='auto'?'Boss vælger model igen':'Låst til '+M[v],async()=>{try{await db.doc('agenter/'+id).update({modelLaas:prev})}catch(e){}})}
+ catch(e){console.error(e);toast('Kunne ikke gemme')}}
 
-/* ---------- tabs ---------- */
-const TABS=['overblik','forslag','evalueringer','sandkasse','log'];
-function show(t){if(!TABS.includes(t))t='overblik';
- TABS.forEach(x=>{$('#'+x).hidden=x!==t;document.querySelector(`[data-tab="${x}"]`).setAttribute('aria-selected',x===t)});
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.col[draggable]');if(!c)return;dragId=c.dataset.co;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+document.addEventListener('dragend',()=>{document.querySelectorAll('.col').forEach(c=>c.classList.remove('drag','over'));dragId=null});
+document.addEventListener('dragover',e=>{const c=e.target.closest?.('.col[draggable]');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('drop',async e=>{const c=e.target.closest?.('.col[draggable]');if(!c||!dragId)return;e.preventDefault();
+ const to=c.dataset.co,from=dragId;if(to===from)return;
+ const order=[...S.cos].sort((a,b)=>(a.raekkefoelge??99)-(b.raekkefoelge??99)).map(x=>x.id);
+ order.splice(order.indexOf(from),1);order.splice(order.indexOf(to)+(order.indexOf(to)>=0?0:0),0,from);
+ const before=new Map(S.cos.map(x=>[x.id,x.raekkefoelge]));
+ S.cos=S.cos.map(x=>({...x,raekkefoelge:order.indexOf(x.id)+1}));renderOrg();
+ if(!db)return;try{for(const id of order){const n=order.indexOf(id)+1;if(before.get(id)!==n)await db.doc('virksomheder/'+id).update({raekkefoelge:n})}toast('Rækkefølgen er gemt')}
+ catch(err){console.error(err);toast('Kunne ikke gemme rækkefølgen')}});
+
+const SECS=['overblik','forslag','evalueringer','sandkasse','log'];
+function show(t){if(!SECS.includes(t))t='overblik';SECS.forEach(x=>$('#'+x).hidden=x!==t);
+ document.querySelectorAll('.nav').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  try{localStorage.setItem('ab-tab',t)}catch(e){}}
-function route(){show(location.hash.slice(1)||(()=>{try{return localStorage.getItem('ab-tab')}catch(e){return null}})()||'overblik')}
+function route(){let t=location.hash.slice(1);if(!t){try{t=localStorage.getItem('ab-tab')}catch(e){}}show(t||'overblik')}
 
-/* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-tab]');if(t){location.hash=t.dataset.tab;return}
- const ag=e.target.closest('[data-agent].ag');if(ag){openAgent(ag.dataset.agent);return}
- const b=e.target.closest('[data-act]');if(b){answer(b.dataset.id,b.dataset.act,b);return}
- if(e.target.id==='dlgclose')$('#dlg').close();
+ const g=e.target.closest('[data-go]');if(g&&g.dataset.go){location.hash=g.dataset.go;scrollTo(0,0);return}
+ const n=e.target.closest('.node[data-agent]');if(n){openAgent(n.dataset.agent);return}
+ const b=e.target.closest('[data-act]');if(b){answer(b.dataset.id,b.dataset.act);return}
+ const lk=e.target.closest('[data-lock]');if(lk){setLock(lk.dataset.lock);return}
+ const fs=e.target.closest('[data-f]');if(fs){fFilter=fs.dataset.f;document.querySelectorAll('#fseg button').forEach(x=>x.setAttribute('aria-pressed',x===fs));renderF();return}
+ const ls=e.target.closest('[data-l]');if(ls){lFilter=ls.dataset.l;document.querySelectorAll('#lseg button').forEach(x=>x.setAttribute('aria-pressed',x===ls));renderLog();return}
+ if(e.target.closest('#iclose')||e.target.id==='scrim')closeInsp();
 });
-document.addEventListener('change',async e=>{
- if(e.target.id==='lock'){const id=e.target.dataset.agent,v=e.target.value;
-  if(!db)return toast('Ikke forbundet');
-  try{await db.doc('agenter/'+id).update({modelLaas:v});toast(v==='auto'?'Boss vælger model igen':'Låst til '+MODELS[v])}
-  catch(err){console.error(err);toast('Kunne ikke gemme')}}
- if(e.target.id==='ffilter')renderF();
- if(e.target.id==='lfilter')renderLog();
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#insp').classList.contains('on'))closeInsp();
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))location.hash=SECS[+e.key-1];
 });
+$('#lq').addEventListener('input',renderLog);
+$('#eagent').addEventListener('change',renderE);
 addEventListener('hashchange',route);
-route();
-renderPyr();renderKpis();renderRecent();renderF();renderE();renderS();renderLog();
-setInterval(()=>{renderPyr();renderRecent()},60000);
 
-/* ---------- live data ---------- */
-let db=null,desk=null,seenF=null,seenErr=null;
-function live(on,txt){$('#livedot').classList.toggle('on',on);$('#livetxt').textContent=txt}
-function sub(q,key,after){
- q.onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));S.ready[key]=true;live(true,'Live');after()},
-  err=>{console.error(key,err);live(false,'Forbindelse afbrudt')})}
-function notifyNew(){
+function renderAll(){renderTop();renderOrg();renderRecent();renderF();renderE();renderS();renderLog();
+ if(selAgent&&$('#insp').classList.contains('on')){const y=$('#insp').scrollTop;openAgent(selAgent);$('#insp').scrollTop=y}}
+route();renderAll();
+setInterval(()=>{renderTop();renderOrg();renderRecent()},60000);
+
+let db=null,desk=null,seenF=null,seenE=null;
+function live(on,t){$('#ldot').classList.toggle('on',on);$('#ltxt').textContent=t}
+function sub(q,key,after){q.onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));S.ready[key]=true;live(true,'Live · opdateret '+new Date().toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}));after()},
+ err=>{console.error(key,err);live(false,'Forbindelsen er afbrudt. Genindlæs siden.')})}
+function notify(){
  if(!desk?.notification)return;
- const ids=new Set(S.fs.filter(f=>(f.status||'afventer')==='afventer').map(f=>f.id));
- if(seenF){for(const id of ids)if(!seenF.has(id)){const f=S.fs.find(x=>x.id===id);desk.notification.show({body:'Nyt forslag fra Boss: '+String(f?.titel||'').slice(0,200)}).catch(()=>{})}}
+ const ids=new Set(pending().map(f=>f.id));
+ if(seenF)for(const id of ids)if(!seenF.has(id)){const f=S.fs.find(x=>x.id===id);desk.notification.show({body:'Nyt forslag fra Boss: '+String(f?.titel||'').slice(0,200)}).catch(()=>{})}
  seenF=ids;
- const errs=new Set(S.log.filter(l=>l.niveau==='fejl'&&/E3|E4/.test(l.alvor||'')).map(l=>l.id));
- if(seenErr){for(const id of errs)if(!seenErr.has(id)){const l=S.log.find(x=>x.id===id);desk.notification.show({body:'Alvorlig fejl hos '+agentName(l?.agent)+': '+String(l?.tekst||'').slice(0,200)}).catch(()=>{})}}
- seenErr=errs;
- desk.app?.dock?.setBadge(ids.size?String(ids.size):'').catch(()=>{});
+ const es=new Set(S.log.filter(l=>l.niveau==='fejl'&&/E3|E4/.test(l.alvor||'')).map(l=>l.id));
+ if(seenE)for(const id of es)if(!seenE.has(id)){const l=S.log.find(x=>x.id===id);desk.notification.show({body:'Alvorlig fejl hos '+nameOf(l?.agent)+': '+String(l?.tekst||'').slice(0,200)}).catch(()=>{})}
+ seenE=es;desk.app?.dock?.setBadge(ids.size?String(ids.size):'').catch(()=>{});
 }
 (async()=>{
- const timer=setTimeout(()=>{if(!db)live(false,'Ingen forbindelse endnu')},10000);
+ const tm=setTimeout(()=>{if(!S.ready.ags)live(false,'Kan ikke nå data endnu')},10000);
  try{db=await claude.use('db')}catch(e){db=null}
- clearTimeout(timer);
- if(!db){live(false,'Log ind for live-data');$('#headline').textContent='Live-data kræver, at du er logget ind på Claude.';S.ready.ags=true;renderPyr();return}
- sub(db.collection('virksomheder'),'cos',renderPyr);
- sub(db.collection('agenter'),'ags',()=>{renderPyr();renderKpis()});
- sub(db.collection('log').orderBy('tid','desc').limit(150),'log',()=>{renderRecent();renderLog();renderKpis();notifyNew()});
- sub(db.collection('forslag').orderBy('tid','desc').limit(100),'fs',()=>{renderF();renderRecent();renderKpis();notifyNew()});
- sub(db.collection('evalueringer').orderBy('tid','desc').limit(60),'ev',()=>{renderE();renderKpis()});
- sub(db.collection('sandkasse').orderBy('tid','desc').limit(40),'sb',()=>{renderS();renderKpis()});
+ if(!db){clearTimeout(tm);live(false,'Log ind på Claude for live-data');S.ready.ags=S.ready.log=true;renderAll();return}
+ const after=()=>{clearTimeout(tm);renderAll();notify()};
+ sub(db.collection('virksomheder'),'cos',after);
+ sub(db.collection('agenter'),'ags',after);
+ sub(db.collection('log').orderBy('tid','desc').limit(200),'log',after);
+ sub(db.collection('forslag').orderBy('tid','desc').limit(100),'fs',after);
+ sub(db.collection('evalueringer').orderBy('tid','desc').limit(80),'ev',after);
+ sub(db.collection('sandkasse').orderBy('tid','desc').limit(40),'sb',after);
 })();
 
-/* ---------- desktop app ---------- */
-function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
- x.fillStyle='#00463c';x.beginPath();x.roundRect(0,0,256,256,56);x.fill();
- const dot=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
- x.strokeStyle='#e6f5c8';x.lineWidth=8;x.beginPath();x.moveTo(128,70);x.lineTo(70,180);x.moveTo(128,70);x.lineTo(128,180);x.moveTo(128,70);x.lineTo(186,180);x.stroke();
- dot(128,70,30,'#e6f5c8');[70,128,186].forEach(cx=>dot(cx,184,22,'#ffffff'));dot(186,184,10,'#ff6f59');
- return c.toDataURL('image/png')}
+function drawIcon(size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),k=size/256;
+ const g=x.createLinearGradient(0,0,0,size);g.addColorStop(0,'#13846d');g.addColorStop(1,'#0a5446');
+ x.fillStyle=g;x.beginPath();if(x.roundRect)x.roundRect(0,0,size,size,56*k);else x.rect(0,0,size,size);x.fill();
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=7*k;x.lineCap='round';x.beginPath();
+ x.moveTo(128*k,92*k);x.lineTo(128*k,128*k);x.moveTo(70*k,152*k);x.lineTo(70*k,128*k);x.lineTo(186*k,128*k);x.lineTo(186*k,152*k);x.moveTo(128*k,128*k);x.lineTo(128*k,152*k);x.stroke();
+ const dot=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx*k,cy*k,r*k,0,7);x.fill()};
+ dot(128,68,26,'#fff');[70,128,186].forEach(cx=>dot(cx,176,22,'#e3f7f1'));dot(186,176,9,'#ff7a66');
+ return c}
+$('#logo').getContext('2d').drawImage(drawIcon(68),0,0);
 (async()=>{
  try{desk=await claude.use('desktop')}catch(e){desk=null}
  const slot=$('#deskslot');
  if(desk?.window){
-  desk.app.dock.setIcon(drawIcon()).catch(console.error);
+  desk.app.dock.setIcon(drawIcon(256).toDataURL('image/png')).catch(console.error);
   const st=await desk.permissions.state('notifications').catch(()=>'unavailable');
-  if(st==='prompt'){const b=document.createElement('button');b.className='btn ghost';b.textContent='Slå notifikationer til';
+  if(st==='prompt'){const b=document.createElement('button');b.className='btn';b.style.width='100%';b.textContent='Slå notifikationer til';
    b.onclick=()=>desk.permissions.request(['notifications']).then(r=>{if(r.notifications==='granted'){b.remove();toast('Du får besked ved nye forslag og alvorlige fejl')}}).catch(console.error);slot.append(b)}
-  notifyNew();return}
+  notify();return}
  const state=await desk?.install?.state().catch(()=>'unavailable');
  if(state==='available'||(state==='installed'&&desk.install.open)){
-  const b=document.createElement('button');b.className='btn';b.textContent=state==='installed'?'Åbn app':'Installér som app';
-  b.onclick=()=>desk.install[state==='installed'?'open':'request']().then(r=>{if(r==='installed')b.textContent='Åbn app'}).catch(console.error);
-  slot.append(b)}
+  const b=document.createElement('button');b.className='btn pri';b.style.width='100%';b.textContent=state==='installed'?'Åbn app':'Installér som app';
+  b.onclick=()=>desk.install[state==='installed'?'open':'request']().then(r=>{if(r==='installed')b.textContent='Åbn app'}).catch(console.error);slot.append(b)}
 })();
 }
 </script>

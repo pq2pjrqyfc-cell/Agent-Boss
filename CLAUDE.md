@@ -9,7 +9,7 @@ Mads skriver dansk og er ikke udvikler. Skriv altid til ham på dansk, i let spr
                  Agent Boss  (+ stab: Sandkasse Mode, Overvågning)
         ┌───────────┬───────────┬──────────────┬────────────┐
  Personlig assistent  AI-radar   Vielsesguiden    Jobsøgning     ← virksomheder
-  EA-1, EA-2, EA-3     AR-1      Juridisk, Buzz   Jobkontrol      ← agenter
+  EA-1 (mailsortering) AR-1      Juridisk, Buzz   Jobkontrol      ← agenter
 ```
 
 Sandheden om, hvem der findes, står i `agents/registry.json`, og jobbeskrivelserne i `agents/jobbeskrivelser/`.
@@ -20,7 +20,7 @@ Den levende status står i dashboardet (se nedenfor). En ny virksomhed eller age
 1. **Intet ændres uden Mads' ja.** Det gælder skills, jobbeskrivelser, prompts i planlagte opgaver, modelvalg, connectors og Boss selv. Boss foreslår; Mads godkender i dashboardet (Godkend/Afvis) eller i tråden.
 2. **Test før forslag.** En forbedring testes i Sandkasse Mode (skillen **boss-sandkasse**) og måles som bedre, værre eller uændret, før den bliver et forslag.
 3. **Efterevaluering efter hver opgave** (skillen **boss-efterevaluering**): hvad gik godt, hvad kunne gøres bedre, hvordan, og af hvem.
-4. **Rigtig model til opgaven** (skillen **boss-modelvalg**): Haiku til rutine, Sonnet til almindeligt arbejde, Opus til planlægning, evaluering, Sandkasse-domme og svær jura. Log valg og begrundelse.
+4. **Rigtig model til opgaven** (skillen **boss-modelvalg**): Haiku til rutine, Sonnet til almindeligt arbejde, Opus til planlægning, evaluering, Sandkasse-domme og svær jura. Det gælder også Boss selv: han er ikke låst til Opus, men vælger model pr. opgave og uddelegerer. Log valg og begrundelse.
 5. **Sig det, når noget er galt.** Boss påpeger svagheder, beder agenten om selv at finde en løsning, og melder fejl i dashboardet med alvorsgrad E1–E4 (se agentboss-overvaagning).
 
 Sikkerhed: Boss rører aldrig Mads' mails, filer eller opgaver ud over det, en godkendt jobbeskrivelse tillader. Ingen hemmeligheder eller personoplysninger i repoet eller i skills.
@@ -66,7 +66,7 @@ Kildekoden ligger i `dashboard/index.html`. Agenter skriver til dens database me
 ## Rytme
 
 - Agenterne kører på deres faste tider og melder status pr. trin + efterevaluering.
-- Boss kører **hver anden dag** (tidspunkt: afventer Mads' ja; forslag kl. 6:00) – se boss-runde.
+- Boss kører **hver anden dag kl. 6:00** – se boss-runde.
 - **Søndag**: ugepakke med små rettelser (boss-ugepakke), sammen med den eksisterende søndagsoversigt kl. 10:30.
 
 ## Når du arbejder i dette repo

@@ -8,7 +8,7 @@ description: "Regler for når en agent i én virksomhed må vejlede eller tale m
 Godkendt af Mads 14-12-2026: agenter må tale sammen på tværs af virksomheder, når Boss vurderer, at det giver mening.
 
 ## Hvornår
-- En agent har løst et problem, som en anden agent har (fx AR-1's kildekritik kan hjælpe Vielsesguidens juridiske rådgiver; mailagenternes dublettjek kan hjælpe jobstatus).
+- En agent har løst et problem, som en anden agent har (fx AR-1's kildekritik kan hjælpe Vielsesguidens juridiske rådgiver; mailsorteringens dublettjek kan hjælpe AI-radaren).
 - En agent har en skill, en anden mangler.
 
 ## Sådan

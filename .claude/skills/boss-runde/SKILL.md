@@ -5,7 +5,7 @@ description: "Boss' faste runde hver anden dag: tjek alle agenter, læs Mads' sv
 
 # Boss – runden hver anden dag
 
-Model: Opus. Varighed: hold den kort; højst 3 Sandkasse-tests.
+Model: vælg pr. trin (boss-modelvalg). Tjek og status = Haiku-niveau, forslag og tekst = Sonnet, kun efterevalueringer og Sandkasse-domme = Opus. Varighed: hold den kort; højst 3 Sandkasse-tests.
 
 ## Trin
 1. **Meld start** i dashboardet (`agenter/agent-boss`: status arbejder, trin 1/7).

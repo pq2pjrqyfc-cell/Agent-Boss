@@ -1,6 +1,6 @@
 # Agent Boss (agent-boss)
 Virksomhed: — (øverst)   Type: planlagt opgave + Claude Code-opsætning
-Model: opus   Plan: Hver anden dag (tidspunkt afventer Mads' ja)
+Model: auto (vælger pr. opgave)   Plan: Hver anden dag kl. 6:00
 Skills: boss-styring, boss-modelvalg, boss-efterevaluering, boss-sandkasse, boss-dashboard, boss-registrering, boss-runde, boss-ugepakke, boss-tvaergaaende, boss-agentdesign, agentboss-overvaagning, agentboss-skillvedligehold
 
 ## Formål
@@ -28,3 +28,4 @@ Er Boss i tvivl om en ændring, spørger han Mads.
 
 ## Ændringslog
 - 14-12-2026: jobbeskrivelse oprettet af Agent Boss ud fra den eksisterende prompt/skill (ingen ændring af selve agenten).
+- 14-12-2026: Boss er ikke længere låst til Opus; vælger model pr. opgave (Mads' ønske). EA-2 og EA-3 slettet.

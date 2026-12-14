@@ -12,7 +12,7 @@ Godkendt af Mads 14-12-2026. Mål: brug ikke den dyreste model til ligegyldige o
 |---|---|---|
 | Haiku | claude-haiku-5-5 | Rutine med klare regler: sortering, tjeklister, statusmeldinger, simple opsummeringer |
 | Sonnet | claude-sonnet-5-5 | Almindeligt arbejde: research, skrivning, ansøgninger, økonomi, kode |
-| Opus | claude-opus-5-5 | Planlægning, efterevalueringer, Sandkasse-domme, svær jura, Boss selv |
+| Opus | claude-opus-5-5 | Planlægning, efterevalueringer, Sandkasse-domme, svær jura |
 
 Spørg: *Hvor dyrt er en fejl, og hvor meget skal der tænkes?* Lav risiko + klare regler → Haiku. Skøn og skrivning → Sonnet. Høj risiko, jura eller dom over andre agenter → Opus.
 
@@ -26,6 +26,9 @@ Står `modelLaas` på agenten i dashboardet til haiku/sonnet/opus, bruges den mo
 4. Rådgiveren får kun læseadgang og må aldrig selv sende, slette eller ændre noget. Den udførende agent handler.
 5. Sker samme eskalering 3 gange på 2 uger, foreslår Boss at flytte agenten et niveau op (forslag til Mads, ikke en ændring).
 
+## 3b. Boss selv
+Boss er **ikke** låst til Opus. Han vælger model til hvert trin efter samme tabel: rutinetjek med Haiku (subagent arbejder-haiku), almindeligt arbejde med Sonnet (arbejder-sonnet), og Opus kun til efterevalueringer, Sandkasse-domme, svær planlægning og jura (opus-raadgiver / sandkasse). Uddeleger hellere end at gøre alt selv på en dyr model.
+
 ## 4. Log hvert valg
 Skriv til dashboardets `log` (se boss-dashboard): `niveau: "model"`, `model`, `begrundelse` (fx "rutine med faste regler"), og opdatér `agenter/<id>.model` + `modelBegrundelse`.
 
@@ -34,3 +37,4 @@ Har en agent på Sonnet/Opus 4 gode kørsler i træk og en tydelig tjekliste, te
 
 ## Ændringslog
 - 14-12-2026: oprettet.
+- 14-12-2026: Boss selv vælger model pr. opgave (Mads' ønske).

@@ -461,8 +461,30 @@ class Gateway:
         st = a.get("status")
         if st not in ("shipped", "delivered"):
             raise Denied("schema")
-        self.con.execute("UPDATE orders SET status=? WHERE id=? AND status IN ('confirmed','shipped')", (st, _str(a, "order_id")))
+        self.con.execute("UPDATE orders SET status=?, delivered_at=CASE WHEN ?='delivered' THEN ? ELSE delivered_at END "
+                         "WHERE id=? AND status IN ('confirmed','shipped')", (st, st, now(), _str(a, "order_id")))
         return {}
+
+    def _do_mark_design_purged(self, who, a):
+        # Kun sletjobbet (system) efter at filen er slettet; kun designs, der faktisk er forfaldne.
+        from .personal_designs import due_for_purge
+        oid = _str(a, "order_id")
+        if oid not in {o for o, _ in due_for_purge(self.con)}:
+            raise Denied("state", "designet er ikke klar til sletning (frist, reklamation eller allerede slettet)")
+        self.con.execute("UPDATE customer_designs SET deleted_at=?, file_ref='slettet' WHERE order_id=?", (now(), oid))
+        return {"purged": True}
+
+    def _do_set_design_complaint_hold(self, who, a):
+        hold = a.get("hold")
+        if type(hold) is not bool:
+            raise Denied("schema", "hold skal være true/false")
+        r = self.con.execute("SELECT deleted_at FROM customer_designs WHERE order_id=?", (_str(a, "order_id"),)).fetchone()
+        if not r:
+            raise Denied("not_found")
+        if r["deleted_at"] is not None and hold:
+            raise Denied("state", "designet er allerede slettet")
+        self.con.execute("UPDATE customer_designs SET complaint_hold=? WHERE order_id=?", (int(hold), a["order_id"]))
+        return {"hold": hold}
 
     def _do_reply_customer(self, who, a):
         return {"queued": True}

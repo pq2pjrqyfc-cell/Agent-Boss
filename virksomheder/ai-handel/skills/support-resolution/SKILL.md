@@ -30,6 +30,7 @@ for allowlisten afvises og giver retry (maks. 3), derefter eskalering.
 - `emergency_stop`: Nødstop (alle må stoppe)
 - `refund_customer`: Refundering (kundebeskyttelse, også under nødstop)
 - `reply_customer`: Svar kunde
+- `set_design_complaint_hold`: Gem kundens billede, mens en reklamation er åben
 
 Alt andet afvises af gatewayen med `role`. Altid forbudt: change_policy, disable_audit, fake_review, fixed_webshop_subscription, grant_role, overdraft, own_inventory, own_shipping, private_funding, take_loan.
 

@@ -61,5 +61,5 @@ Kilde: jura-rollens lovbibliotek (draft-PR #8), eskaleret 15-12-2026. Status: Å
 
 | ID | Krav | Kilde | Hvor det håndhæves | Status |
 |---|---|---|---|---|
-| L01 | Synlig digital "Fortryd køb"-funktion i shoppen, der straks giver kunden en digital kvittering (gælder varer med fortrydelsesret) | Forbrugeraftaleloven § 20 a (LOV 723/2025, i kraft 19-06-2026) | Shop-frontend + gate: ingen `publish_listing` af almindelige varer på en kanal uden godkendt evidens `withdrawal_function` for kanalen | ÅBEN |
-| L02 | Ingen udokumenterede grønne/miljø-udsagn i produkttekster og markedsføring ("bæredygtig", "miljøvenlig", "CO2-neutral" o.l.) | LOV 558/2025 (i kraft 27-09-2026) | `compliance.check_marketing_text` (jura-tråden) | ÅBEN |
+| L01 | Synlig digital "Fortryd køb"-funktion i shoppen, der straks giver kunden en digital kvittering (gælder varer med fortrydelsesret) | Forbrugeraftaleloven § 20 a (LOV 723/2025, i kraft 19-06-2026) | Shop-frontend + gate: ingen `publish_listing` af almindelige varer på en kanal uden godkendt evidens `withdrawal_function` for kanalen | Gate håndhævet i PR 7 (ac596ce); knappen i shoppen ÅBEN |
+| L02 | Ingen udokumenterede grønne/miljø-udsagn i produkttekster og markedsføring ("bæredygtig", "miljøvenlig", "CO2-neutral" o.l.) | LOV 558/2025 (i kraft 27-09-2026) | `compliance.check_marketing_text` (jura-tråden): grønne udsagn afvises altid | Håndhævet i PR 7 |

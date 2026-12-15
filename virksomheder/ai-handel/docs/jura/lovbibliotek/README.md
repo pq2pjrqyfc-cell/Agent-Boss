@@ -18,4 +18,4 @@ Samling af de offentlige danske og EU-regler, der rammer netsalg til forbrugere.
 - **Forslag til Mads (valgfrit):** tillad `www.retsinformation.dk` i miljøets netværksindstillinger. Så kan rollen hente hele teksten via ELI/API og sammenligne automatisk.
 
 ## Andre jurafiler
-Handelsbetingelser, privatlivspolitik m.m. skrives af tråden "Gør Money Maker lovlig før salg" i `docs/jura/`. Lovbiblioteket rører ikke deres filer; de henviser hertil. Fortrydelsesret for varer med kundens eget tryk: se `docs/beslutninger/kundens-eget-tryk.md`.
+Handelsbetingelser, privatlivspolitik m.m. skrives af tråden "Gør Money Maker lovlig før salg" i `docs/jura/`. Deres resultat (PR #7, gren `claude/project-thread-t8sq1e`): [handelsbetingelser.md](../handelsbetingelser.md), [privatlivspolitik.md](../privatlivspolitik.md), [regler-som-kode.md](../regler-som-kode.md), [kilder.md](../kilder.md). Lovbiblioteket rører ikke deres filer; de kan henvise hertil. **Bemærk til dem:** handelsbetingelserne skal tage højde for ny § 20 a (fortrydelsesfunktion), se AENDRINGSLOG. Fortrydelsesret for varer med kundens eget tryk: se `docs/beslutninger/kundens-eget-tryk.md`.

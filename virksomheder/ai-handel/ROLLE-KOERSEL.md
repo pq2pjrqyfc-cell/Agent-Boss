@@ -26,3 +26,7 @@ Mads godkendte 15-12-2026: hver rolle kører som sig selv; udviklingsagenten (ah
 
 ## Dashboard
 Følg skillen boss-dashboard (slug `4492c00b-1310-42a2-a5b3-35603f67300b`): status "arbejder" ved start, "nu" pr. trin, log ved slut, og tilbage til "klar", når du er færdig. Efterevaluering (boss-efterevaluering) efter hver kørsel.
+
+## Aktuelle prioriteter (opdateres af udviklingsagenten; gælder før den faste opgavetekst)
+- **ah-product-research (fra 15-12):** Mads prioriterer varer, hvor kunden uploader eget billede, tekst eller logo. Start med `docs/beslutninger/kundens-eget-tryk.md`: find danske konkurrentpriser (link + dato) for de 8 varer, find indkøbspriser markeret UKENDT, foreslå op til 5 nye varer med samme koncept, og regn dem igennem med `ops/minimumspris.py` og `ops/margin_kandidater.py`.
+- **ah-legal-compliance (fra 15-12):** Tag først punkterne i `docs/beslutninger/kundens-eget-tryk.md` afsnit 2 og 5: er varer med kundens eget foto/tekst/logo undtaget fortrydelsesret (§ 18, stk. 2, nr. 3), og hvem hæfter for ophavsrets- og varemærkekrænkelser i kundens upload.

@@ -72,6 +72,8 @@ jobs:
           connect-iq-sdk-manager login
           connect-iq-sdk-manager sdk set "$CIQ_SDK"
           echo "$(connect-iq-sdk-manager sdk current-path --bin)" >> "$GITHUB_PATH"
+          echo "Ure med fenix 8 i navnet (til manifestet):"
+          connect-iq-sdk-manager device list 2>&1 | grep -i "fenix8\|fēnix® 8\|fenix 8" || true
           for m in virksomheder/garmin-watchfaces/skabeloner/watchface/manifest.xml virksomheder/garmin-watchfaces/watchfaces/*/manifest.xml; do
             [ -f "$m" ] && connect-iq-sdk-manager device download --manifest="$m"
           done

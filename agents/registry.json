@@ -401,6 +401,20 @@
       "triggerId": null,
       "jobbeskrivelse": "virksomheder/ai-handel/skills/capital-gated-growth/SKILL.md",
       "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-design-kontrol",
+      "navn": "Design-kontrol",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "Kører når et kundedesign er holdt tilbage (ingen faste tider endnu)",
+      "skills": [
+        "design-kontrol"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/design-kontrol/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
     }
   ]
 }

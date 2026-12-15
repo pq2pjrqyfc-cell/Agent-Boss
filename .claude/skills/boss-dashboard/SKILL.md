@@ -19,7 +19,7 @@ Alle kald får `slug` ovenfor. Tider er millisekunder siden 1970 (`date +%s%3N`)
 ## 2. Samlinger og felter
 - `virksomheder/<id>`: `navn`, `beskrivelse`, `raekkefoelge`, `oprettet`
 - `agenter/<id>`: `navn`, `virksomhed` (id, `"boss"` for Boss' stab, `null` for Boss), `rolle`, `status` (`arbejder` | `klar` | `venter` | `fejl` | `pause`), `nu` (hvad den laver lige nu), `trin` (fx "2/5"), `sidstAktiv`, `model`, `modelBegrundelse`, `modelLaas` (**kun Mads ændrer den**), `plan`, `skills` [liste], `triggerId`, `jobbeskrivelse`, valgfrit `viaAgent` (id på den agent, der modtager instrukser til en rolle, som ikke kører selv endnu)
-- `log/<id>`: `tid`, `agent`, `niveau` (`info` | `model` | `advarsel` | `fejl` | `vejledning`), `tekst`, valgfrit `alvor` (E1-E4), `model`, `begrundelse`
+- `log/<id>`: `tid`, `agent`, `niveau` (`info` | `model` | `advarsel` | `fejl` | `vejledning`), `tekst`, valgfrit `alvor` (E1-E4), `model`, `begrundelse`. Dashboardet skriver selv `laest` (true/false) og `laestTid` (ms), når Mads sætter flueben ved en fejl; agenter må ikke ændre dem. En læst fejl tæller ikke i fejl-kortet, men alarmen ved E3/E4 er uændret
 - `evalueringer/<id>`: se boss-efterevaluering
 - `sandkasse/<id>`: `tid` (ms), `agent` (det der testes), `aendring`, `maal` [3-5 punkter, skrives før testen], `foer`, `efter`, `resultat` (`bedre` | `vaerre` | `uaendret`), `dom`, `status` (`koerer` | `faerdig`), valgfrit `godkendtAf` (se boss-sandkasse afsnit 4)
 - `forslag/<id>`: `tid`, `agent`, `titel`, `hvad`, `hvorfor`, `maaling`, `sandkasse` (`bedre` | `vaerre` | `uaendret` | `ikke-testet`), `anbefaling` (ja/nej), `lille` (true = ugepakke), `status` (`afventer` → Mads sætter `godkendt` / `afvist`; Boss sætter `udrullet`), `besvaret`, `kommentar` (Mads' note)
@@ -44,3 +44,4 @@ Databasen kan rumme 25.000 dokumenter. Boss sletter ved hver runde `log`-dokumen
 ## Ændringslog
 - 14-12-2026: oprettet.
 - 14-12-2026: samlingen beskeder (beskedfelt i dashboardet) tilføjet.
+- 15-12-2026: felterne laest og laestTid på log (fejl-flueben), godkendt af Mads.

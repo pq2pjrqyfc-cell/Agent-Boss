@@ -28,7 +28,7 @@ for allowlisten afvises og giver retry (maks. 3), derefter eskalering.
 
 ## Gateway-handlinger rollen må bruge (håndhævet i kode)
 - `emergency_stop`: Nødstop (alle må stoppe)
-- `publish_listing`: Publicér tilbud på kanal
+- `publish_listing`: Publicér tilbud på kanal (tekst og pris tjekkes af compliance)
 - `receive_order`: Modtag ordre fra kanal
 
 Alt andet afvises af gatewayen med `role`. Altid forbudt: change_policy, disable_audit, fake_review, fixed_webshop_subscription, grant_role, overdraft, own_inventory, own_shipping, private_funding, take_loan.

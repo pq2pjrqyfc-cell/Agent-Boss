@@ -8,7 +8,7 @@ import hashlib
 import json
 import secrets as _secrets
 
-from . import audit, auth
+from . import audit, auth, compliance
 from .db import now, tx
 from .money import MAX_PURCHASE_ORE, START_CAPITAL_MAX_ORE, order_economics, vat_part
 from .roles import ACTIONS, PROHIBITED
@@ -274,8 +274,19 @@ class Gateway:
     def _do_propose_product(self, who, a):
         if a.get("segment") not in ("evergreen", "trend", "high_margin"):
             raise Denied("schema")
-        self.con.execute("INSERT INTO products (id, title, segment, score, selected_by) VALUES (?,?,?,?,?)",
-                         (_str(a, "id"), _str(a, "title"), a["segment"], _int(a, "score", 0, 100), who))
+        personal = a.get("personal", False)
+        if type(personal) is not bool:
+            raise Denied("schema", "personal skal være true/false")
+        prompt = a.get("motif_prompt", "")
+        if not isinstance(prompt, str) or len(prompt) > 4000:
+            raise Denied("schema", "motif_prompt")
+        # Vores egne AI-motiver tjekkes fuldt; en personlig vare (kunden leverer motivet) tjekkes for varemærker i titlen.
+        bad = (["ip_brand:" + ",".join(compliance.brand_hits(_str(a, "title")))] if compliance.brand_hits(a["title"]) else []) \
+            if personal else compliance.check_ai_motif(_str(a, "title"), prompt)
+        if bad:
+            raise Denied("compliance", ";".join(bad))
+        self.con.execute("INSERT INTO products (id, title, segment, score, selected_by, personal, motif_prompt) VALUES (?,?,?,?,?,?,?)",
+                         (_str(a, "id"), a["title"], a["segment"], _int(a, "score", 0, 100), who, int(personal), prompt or None))
         return {}
 
     def _current_evidence(self, subject_type, subject_id, kinds):
@@ -385,6 +396,10 @@ class Gateway:
         prod = c.execute("SELECT * FROM products WHERE id=?", (o["product_id"],)).fetchone()
         if not prod or prod["status"] != "approved" or not prod["approved_by"] or prod["approved_by"] == prod["selected_by"]:
             raise Denied("product", "produkt ikke uafhængigt godkendt")
+        if prod["personal"]:
+            d = c.execute("SELECT status FROM customer_designs WHERE order_id=?", (o["id"],)).fetchone()
+            if not d or d["status"] != "approved":
+                raise Denied("customer_design", "kundens design er ikke godkendt (rettigheder/indhold)")
         miss = self._current_evidence("product", prod["id"], self.PRODUCT_EVIDENCE)
         q = c.execute("SELECT * FROM supplier_quotes WHERE id=? AND product_id=?", (_str(a, "quote_id"), prod["id"])).fetchone()
         if not q or q["valid_until"] < now():
@@ -483,11 +498,66 @@ class Gateway:
             self._post(f"refund:{o['id']}:{o['refunded_ore']}", [("revenue", amt - vat), ("vat_payable", vat), ("receivable_psp", -amt)], o["id"])
         return {"refunded_ore": amt}
 
+    TRADER_INFO = ("company_name", "company_cvr", "company_postal_address", "company_email")
+
     def _do_publish_listing(self, who, a):
-        p = self.con.execute("SELECT status FROM products WHERE id=?", (_str(a, "product_id"),)).fetchone()
+        c = self.con
+        p = c.execute("SELECT status, personal FROM products WHERE id=?", (_str(a, "product_id"),)).fetchone()
         if not p or p[0] != "approved":
             raise Denied("product")
+        # GPSR + forbrugeraftaleloven § 8: sælgerens navn, CVR, postadresse og e-mail skal stå på tilbuddet.
+        missing = [k for k in self.TRADER_INFO if not setting(c, k)]
+        if missing:
+            raise Denied("trader_info", "mangler " + ",".join(missing))
+        channel, text = _str(a, "channel"), _str(a, "text", 5000)
+        price = _int(a, "price_ore", 1, 10_000_000)
+        before_ok = False
+        if "before_price_ore" in a:
+            before = _int(a, "before_price_ore", 1, 10_000_000)
+            cutoff = now() - 30 * 86400
+            hist = c.execute("SELECT MIN(price_ore), MIN(created_at) FROM price_history WHERE product_id=? AND channel=? AND created_at>=?",
+                             (a["product_id"], channel, cutoff)).fetchone()
+            older = c.execute("SELECT 1 FROM price_history WHERE product_id=? AND channel=? AND created_at<?",
+                              (a["product_id"], channel, cutoff)).fetchone()
+            # Førpris = laveste pris de seneste 30 dage, og prisen skal have eksisteret i hele perioden.
+            if hist[0] is None or not older or before != hist[0] or before <= price:
+                raise Denied("compliance", "price_cut_without_30_day_price")
+            before_ok = True
+        reviews_ok = not self._current_evidence("channel", channel, ("review_verification",))
+        bad = compliance.check_marketing_text(text, personal=bool(p[1]), before_price_ok=before_ok, reviews_verified=reviews_ok)
+        if bad:
+            raise Denied("compliance", ";".join(bad))
+        c.execute("INSERT INTO price_history (product_id, channel, price_ore, created_at) VALUES (?,?,?,?)",
+                  (a["product_id"], channel, price, now()))
         return {"published": a.get("mode", "sandbox") == "live", "sandbox_only": a.get("mode", "sandbox") != "live"}
+
+    def _do_publish_marketing(self, who, a):
+        channel = _str(a, "channel")
+        reviews_ok = not self._current_evidence("channel", channel, ("review_verification",))
+        bad = compliance.check_marketing_text(_str(a, "text", 5000), reviews_verified=reviews_ok)
+        if bad:
+            raise Denied("compliance", ";".join(bad))
+        return {"queued": True, "sandbox_only": a.get("mode", "sandbox") != "live"}
+
+    def _do_record_customer_design(self, who, a):
+        c = self.con
+        o = c.execute("SELECT o.id, p.personal FROM orders o JOIN products p ON p.id=o.product_id WHERE o.id=?",
+                      (_str(a, "order_id"),)).fetchone()
+        if not o or not o["personal"]:
+            raise Denied("not_found", "ordren findes ikke eller er ikke en personlig vare")
+        if c.execute("SELECT 1 FROM customer_designs WHERE order_id=?", (o["id"],)).fetchone():
+            raise Denied("duplicate", "design er allerede tjekket; et nyt design kræver ny ordre")
+        status, reasons = compliance.check_customer_design(a)
+        c.execute("INSERT INTO customer_designs (order_id, status, reasons, file_ref, checked_by, created_at) VALUES (?,?,?,?,?,?)",
+                  (o["id"], status, ";".join(reasons), _str(a, "file_ref", 500), who, now()))
+        return {"status": status, "reasons": reasons}
+
+    def _do_release_held_design(self, who, a):
+        r = self.con.execute("SELECT status FROM customer_designs WHERE order_id=?", (_str(a, "order_id"),)).fetchone()
+        if not r or r["status"] != "held":
+            raise Denied("state", "kun tilbageholdte designs kan frigives; afviste forbliver afvist")
+        self.con.execute("UPDATE customer_designs SET status='approved', released_by=? WHERE order_id=?", (who, a["order_id"]))
+        return {"status": "approved"}
 
     # ------------------------- ejerhandlinger ---------------------------
     def _do_new_agreement(self, who, a):

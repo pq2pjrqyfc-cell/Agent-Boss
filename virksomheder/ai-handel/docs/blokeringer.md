@@ -6,7 +6,7 @@ Kilder: `docs/evidence/fase2-evidens-2026-12-14.md`.
 
 | # | Hvad | Hvorfor det blokerer | Hvem | Koster |
 |---|---|---|---|---|
-| B0 | **Tal med a-kassen FØR CVR** (dagpenge: bibeskæftigelse, højst 30 uger, egne timer trækkes fra). Start først CVR, når alt andet er klar – se docs/beslutninger/jura-dagpenge-flatpay-vilkaar.md | De 30 uger tæller fra den måned, virksomheden starter | Mads (opkald til a-kasse) | 0 kr. |
+| B0 | **Hvis ejeren får dagpenge: tal med a-kassen FØR CVR** ( bibeskæftigelse, højst 30 uger, egne timer trækkes fra). Start først CVR, når alt andet er klar – se docs/beslutninger/jura-dagpenge-flatpay-vilkaar.md | De 30 uger tæller fra den måned, virksomheden starter | Mads (opkald til a-kasse) | 0 kr. |
 | B1 | Vælg virksomhedsform og opret CVR (enkeltmandsvirksomhed) på virk.dk med MitID | Ingen salg, betaling eller aftaler uden CVR | Mads (MitID) | 0 kr. (virk.dk) |
 | B2 | Momsregistrering (pligt over 50.000 kr./år) og senere OSS/IOSS ved EU-salg | Fase 2-gate; EU-salg | Mads (MitID) | 0 kr. |
 | B3 | Erhvervskonto i bank (Zento/Wise/anden) med KYC | Afstemt bankfeed er grundlaget for alle penge-regler | Mads | Ukendt; skal være 0 kr./md. |

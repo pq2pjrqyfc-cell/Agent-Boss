@@ -18,7 +18,7 @@ Dato: 15-12-2026. Udarbejdet af udviklingsagenten. Ikke juridisk eller a-kasse-r
 
 **Hobby passer ikke.** HK's a-kasse skriver, at det er en hobby, hvis du hverken tjener eller vil tjene penge. Money Maker skal tjene penge, så det er selvstændig virksomhed. CVR betyder, at a-kassen ser det som virksomhed (HK, pjece 2026).
 
-**Når du er på dagpenge og starter virksomhed** (Ase, A-kasser.dk, HK):
+**Hvis ejeren får dagpenge og starter virksomhed** (Ase, A-kasser.dk, HK):
 1. **Fortæl a-kassen det, FØR du starter.** Du får en blanket. Det er det vigtigste.
 2. Virksomheden bliver **bibeskæftigelse**, uanset hvor lidt du arbejder i den.
 3. Du kan få **supplerende dagpenge i højst 30 uger inden for 104 uger**.
@@ -32,7 +32,7 @@ Dato: 15-12-2026. Udarbejdet af udviklingsagenten. Ikke juridisk eller a-kasse-r
 - Agenterne gør arbejdet, men **dine egne timer** (godkendelser, mails, regnskab) skal registreres og trækkes fra. Systemet kan føre en timeliste for dig.
 - Moms: under 50.000 kr. i omsætning på 12 måneder er momsregistrering ikke krav (HK). Om det er bedst at være momsregistreret, bør du spørge en revisor om. Vores beregninger går ud fra, at du er momsregistreret.
 
-**Dit næste skridt:** Ring til din a-kasse og spørg (gerne få svaret på skrift):
+**Næste skridt (hvis det er relevant):** Ring til a-kassen og spørg (gerne få svaret på skrift):
 - "Jeg vil starte en lille netbutik som bibeskæftigelse. Hvad skal jeg udfylde?"
 - "Fra hvilken dato tæller de 30 uger?"
 - "Hvordan registrerer jeg mine timer, når AI-programmer gør det meste af arbejdet?"

@@ -61,6 +61,15 @@ jobs:
             echo "klar=ja" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Fejlsøg Garmin-login (uden adgangskode)
+        if: steps.tjek.outputs.klar == 'ja'
+        run: |
+          for u in "https://sso.garmin.com/sso/signin?service=https%3A%2F%2Fsso.garmin.com%2Fsso%2Fembed&clientId=ConnectIqSdkManager" "https://sso.garmin.com/sso/embed"; do
+            code=$(curl -s -o /tmp/side.html -w "%{http_code}" -A "Mozilla/5.0" "$u")
+            echo "$u -> HTTP $code"
+            grep -oiE "error code: ?[0-9]+|cloudflare|captcha|Access denied|_csrf" /tmp/side.html | sort | uniq -c | head || true
+          done
+
       - name: Hent SDK og ure
         if: steps.tjek.outputs.klar == 'ja'
         env:

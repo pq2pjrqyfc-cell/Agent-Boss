@@ -17,7 +17,7 @@ async function snapshot(p) {
       pyramide: { boss: seen('#org .bossn'), virksomheder: seen('.con'), agenter: seen('.ag'), stab: seen('.staff') },
       beskedfelt: seen('#msg'), samtaleSynlig: convVis,
       knapPasser: b ? (b.getAttribute('aria-expanded') === String(convVis)) : null,
-      bobler: seen('.bub'), skjultMenSynlig: [...document.querySelectorAll('[hidden]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)
+      bobler: seen('.bub'), panel: seen('#insp.on'), virksomhedsAgenter: seen('.coag'), panelFelt: seen('#cmsg'), skjultMenSynlig: [...document.querySelectorAll('[hidden]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)
     };
   }, seen.toString());
 }
@@ -31,10 +31,11 @@ async function run(file, size, browser) {
   await p.waitForTimeout(1200);
   const res = { start: await snapshot(p), tilfaelde: {} };
   for (const c of cases) {
-    const el = await p.$(`[data-pick="${c.pick}"]`);
+    const el = (c.open && await p.$(c.open)) || await p.$(`[data-pick="${c.pick}"]`);
     if (!el) { res.tilfaelde[c.navn] = 'mangler'; continue; }
     await el.click(); await p.waitForTimeout(200);
     const trin = [await snapshot(p)];
+    if (await p.$('#insp.on')) { await p.click('#iclose'); await p.waitForTimeout(400); trin.push(await snapshot(p)); }
     for (let i = 0; i < 3; i++) { if (await p.$('#convbtn')) { await p.click('#convbtn'); await p.waitForTimeout(250); } trin.push(await snapshot(p)); }
     res.tilfaelde[c.navn] = trin;
   }

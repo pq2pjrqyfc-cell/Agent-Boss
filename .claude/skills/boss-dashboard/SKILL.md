@@ -18,7 +18,7 @@ Alle kald får `slug` ovenfor. Tider er millisekunder siden 1970 (`date +%s%3N`)
 
 ## 2. Samlinger og felter
 - `virksomheder/<id>`: `navn`, `beskrivelse`, `raekkefoelge`, `oprettet`
-- `agenter/<id>`: `navn`, `virksomhed` (id, `"boss"` for Boss' stab, `null` for Boss), `rolle`, `status` (`arbejder` | `klar` | `venter` | `fejl` | `pause`), `nu` (hvad den laver lige nu), `trin` (fx "2/5"), `sidstAktiv`, `model`, `modelBegrundelse`, `modelLaas` (**kun Mads ændrer den**), `plan`, `skills` [liste], `triggerId`, `jobbeskrivelse`
+- `agenter/<id>`: `navn`, `virksomhed` (id, `"boss"` for Boss' stab, `null` for Boss), `rolle`, `status` (`arbejder` | `klar` | `venter` | `fejl` | `pause`), `nu` (hvad den laver lige nu), `trin` (fx "2/5"), `sidstAktiv`, `model`, `modelBegrundelse`, `modelLaas` (**kun Mads ændrer den**), `plan`, `skills` [liste], `triggerId`, `jobbeskrivelse`, valgfrit `viaAgent` (id på den agent, der modtager instrukser til en rolle, som ikke kører selv endnu)
 - `log/<id>`: `tid`, `agent`, `niveau` (`info` | `model` | `advarsel` | `fejl` | `vejledning`), `tekst`, valgfrit `alvor` (E1-E4), `model`, `begrundelse`
 - `evalueringer/<id>`: se boss-efterevaluering
 - `sandkasse/<id>`: `tid` (ms), `agent` (det der testes), `aendring`, `maal` [3-5 punkter, skrives før testen], `foer`, `efter`, `resultat` (`bedre` | `vaerre` | `uaendret`), `dom`, `status` (`koerer` | `faerdig`), valgfrit `godkendtAf` (se boss-sandkasse afsnit 4)

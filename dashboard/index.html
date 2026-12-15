@@ -194,6 +194,28 @@ button.card:hover{border-color:var(--fill2)}
 @keyframes tp{0%,60%,100%{opacity:.3}30%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.typing i{animation:none}}
 .conv[hidden]{display:none}
+.insp.wide{width:min(760px,100%)}
+.cohead{display:flex;gap:14px;align-items:center;margin:4px 40px 18px 0}
+.cohead .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink);flex:none}
+.cohead .ic svg{width:24px;height:24px}
+.cohead h2{font-size:22px;margin:0}
+.cohead p{margin:2px 0 0;color:var(--label2);font-size:14px}
+.costats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.costats span{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--fill)}
+.coag{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--sep);border-radius:12px;background:var(--card2);margin-bottom:8px}
+.coag .top{display:flex;align-items:center;gap:10px}
+.coag .t{flex:1;min-width:0}
+.coag .nm{font-weight:600;font-size:15px}
+.coag .cnow{font-size:13px;color:var(--label2)}
+.coag .acts{display:flex;gap:6px;flex-wrap:wrap}
+.coag .acts .btn{min-height:34px;padding:0 12px;font-size:13px}
+.coag.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.rcp{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.rcp button{border:1px solid var(--sep);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;min-height:34px;color:var(--label)}
+.rcp button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.coconv{max-height:none;border:0;margin:0;padding:4px 0 12px}
+.cocomp{position:sticky;bottom:-40px;background:var(--card);padding:10px 0 12px;border-top:1px solid var(--sep)}
+.back{border:0;background:none;color:var(--accent-ink);font-weight:600;font-size:14px;padding:0;margin:0 0 10px;min-height:32px}
 .conv .none{align-self:center;font-size:13px;color:var(--label3);padding:8px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
 @media (max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -291,7 +313,7 @@ textarea{min-height:64px;resize:vertical}
    <div class="top"><div><h1 id="greet">Overblik</h1><p id="summary">Henter dine agenter…</p></div></div>
    <div class="att" id="att"></div>
    <div class="card org">
-    <div class="org-head"><h2>Organisation</h2><small>Klik på en agent eller virksomhed for at skrive til den. ⓘ viser detaljer.</small></div>
+    <div class="org-head"><h2>Organisation</h2><small>Klik på en virksomhed for at styre den. Klik på en agent for at skrive til den. ⓘ viser detaljer.</small></div>
     <div id="org"><div class="sk"></div></div>
    </div>
    <div class="card composer" id="composer">
@@ -435,7 +457,7 @@ function renderOrg(){
   const ags=S.ags.filter(a=>c.id==='_x'?orphans.includes(a):a.virksomhed===c.id).sort((a,b)=>String(a.navn).localeCompare(b.navn,'da'));
   const real=c.id!=='_x';
   return `<div class="col" data-co="${esc(c.id)}" ${real?'draggable="true"':''}>
-   <div class="con ${real?'pk':''} ${isPicked('virksomhed',c.id)?'picked':''}" style="--h:${HUES[i%HUES.length]}" ${real?`role="button" tabindex="0" data-pick="virksomhed:${esc(c.id)}" aria-label="Skriv til virksomheden ${esc(c.navn)}"`:''}>
+   <div class="con ${real?'pk':''} ${isPicked('virksomhed',c.id)?'picked':''}" style="--h:${HUES[i%HUES.length]}" ${real?`role="button" tabindex="0" data-co-open="${esc(c.id)}" aria-label="Åbn virksomheden ${esc(c.navn)}"`:''}>
     <span class="ic" aria-hidden="true">${IC.building}</span>
     <span class="t"><b>${esc(c.navn||c.id)}</b><small>${esc(c.beskrivelse||'')}${ags.length?` · ${ags.length} ${ags.length===1?'agent':'agenter'}`:''}</small></span>
     ${real?`<span class="grip" aria-hidden="true" title="Træk for at flytte">${IC.grip}</span>`:''}</div>
@@ -453,19 +475,22 @@ function renderComposer(){const t=target();
  $('#send').disabled=!$('#msg').value.trim()||sending}
 let convOpen=false;
 const tt=v=>{const t=ms(v);return t?new Date(t).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''};
-function renderConv(){const t=target(),list=S.msgs.filter(m=>m.til===t.id).sort((a,b)=>ms(a.tid)-ms(b.tid)).slice(-20);
- const b=$('#convbtn'),c=$('#conv');
- b.innerHTML=`${convOpen?'Skjul samtale':'Vis samtale'}${list.length&&!convOpen?` <span class="n">${list.length}</span>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>`;
- b.setAttribute('aria-expanded',convOpen);c.hidden=!convOpen;if(!convOpen)return;
- const atEnd=c.scrollHeight-c.scrollTop-c.clientHeight<40;
- c.innerHTML=list.length?list.map(m=>{const st=m.status||'sendt';
+function convHTML(t){const list=S.msgs.filter(m=>m.til===t.id).sort((a,b)=>ms(a.tid)-ms(b.tid)).slice(-20);
+ return list.length?list.map(m=>bubbles(m,t)).join(''):`<div class="none">Ingen beskeder til ${esc(t.navn)} endnu.</div>`}
+function bubbles(m,t){const st=m.status||'sendt';
   const sent=st==='sendt'?'Sender…':st==='fejl'&&!m.svar?'Ikke sendt':'Sendt ✓';
   let ai='';
   if(m.svar)ai=`<div class="bub ai ${st==='fejl'?'err':''}">${esc(m.svar)}</div><div class="bmeta ai">${esc(t.navn)}${m.svarTid?' · '+esc(tt(m.svarTid)):''}</div>`;
   else if(st==='fejl')ai=`<div class="bub ai err">${esc(m.fejl||'Noget gik galt.')}</div>`;
   else if(st==='arbejder')ai=`<div class="bub ai"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>${esc(m.nu||'Arbejder på det…')}</div>`;
   else if(st==='startet')ai=`<div class="bub ai"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>Går i gang om lidt…</div>`;
-  return `<div class="bub me">${esc(m.tekst)}</div><div class="bmeta me">${esc(tt(m.tid))} · ${sent}</div>${ai}`}).join(''):`<div class="none">Ingen beskeder til ${esc(t.navn)} endnu.</div>`;
+  return `<div class="bub me">${esc(m.tekst)}</div><div class="bmeta me">${esc(tt(m.tid))} · ${sent}</div>${ai}`}
+function renderConv(){const t=target(),list=S.msgs.filter(m=>m.til===t.id).sort((a,b)=>ms(a.tid)-ms(b.tid)).slice(-20);
+ const b=$('#convbtn'),c=$('#conv');
+ b.innerHTML=`${convOpen?'Skjul samtale':'Vis samtale'}${list.length&&!convOpen?` <span class="n">${list.length}</span>`:''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>`;
+ b.setAttribute('aria-expanded',convOpen);c.hidden=!convOpen;if(!convOpen)return;
+ const atEnd=c.scrollHeight-c.scrollTop-c.clientHeight<40;
+ c.innerHTML=convHTML(t);
  if(atEnd||c._new){c.scrollTop=c.scrollHeight;c._new=false}}
 $('#convbtn').addEventListener('click',()=>{convOpen=!convOpen;$('#conv')._new=true;renderConv()});
 function setPick(type,id){pick={type,id};renderOrg();renderComposer();$('#conv')._new=true;renderConv();
@@ -484,6 +509,9 @@ function buildPrompt(id,t,tekst){
  if(t.type==='virksomhed'){const ags=S.ags.filter(a=>a.virksomhed===t.id);
   who=`leder for virksomheden "${t.navn}"`;aid='<id på den agent, du vælger>';
   skills=`Virksomhedens agenter: ${ags.map(a=>`${a.navn} (id ${a.id}; jobbeskrivelse ${a.jobbeskrivelse||'-'}; skills ${(a.skills||[]).join(', ')||'-'})`).join('; ')||'ingen endnu'}. Vælg den agent, der passer bedst til opgaven, læs dens jobbeskrivelse og skills, og arbejd som den agent. Passer ingen, så løs den selv med boss-styring.`}
+ else if(t.obj?.viaAgent&&S.ags.find(x=>x.id===t.obj.viaAgent)){const v=S.ags.find(x=>x.id===t.obj.viaAgent);aid=v.id;job=v.jobbeskrivelse||'';
+  who=`${v.navn} (agent-id ${v.id}). Beskeden er en instruks til rollen "${t.navn}" (agent-id ${t.id}), som endnu ikke kører selv, så den går via dig. Udfør eller forbered instruksen for rollen, og skriv i svaret tydeligt, hvad der er gjort, og hvad der først sker, når rollen kører`;
+  skills=(v.skills||[]).length?`Dine skills: ${v.skills.join(', ')}.`:''}
  else{const a=t.obj||{};aid=t.id;who=`${t.navn} (agent-id ${t.id})`;job=a.jobbeskrivelse||'';
   skills=(a.skills||[]).length?`Dine skills: ${a.skills.join(', ')}. Brug dem (læs fra .claude/skills/ i repoet eller som konto-skills, evt. med præfikset "anthropic-skills:").`:'';
   if(t.id==='agent-boss')skills+=' Du må uddelegere dele af opgaven til subagenterne arbejder-haiku, arbejder-sonnet, opus-raadgiver og sandkasse.'}
@@ -511,15 +539,15 @@ function errText(e){const c=e?.code;
  :c==='tool_error'?'Claude Code afviste opgaven: '+String(e.message||'').slice(0,160)
  :'Uvist om agenten startede. Vent et par minutter og se, om der kommer svar, før du sender igen.'}
 let sending=false;
-async function send(){
- const ta=$('#msg'),tekst=ta.value.trim();if(!tekst||sending)return;
+async function sendTo(t,ta,onSaved){
+ const tekst=ta.value.trim();if(!tekst||sending)return;
  if(!db)return toast('Ikke forbundet til dashboardets data');
- const t=target(),id='b-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=new Date().toISOString();
+ const id='b-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=new Date().toISOString();
  sending=true;renderComposer();
  const ref=db.doc('beskeder/'+id);
  try{await ref.set({til:t.id,tilType:t.type,tilNavn:t.navn,tekst,tid:now,status:'sendt'})}
  catch(e){console.error(e);sending=false;renderComposer();return toast('Kunne ikke gemme beskeden')}
- ta.value='';autosize();sending=false;renderComposer();convOpen=true;$('#conv')._new=true;renderConv();
+ ta.value='';ta.dispatchEvent(new Event('input'));sending=false;renderComposer();onSaved&&onSaved();
  if(!mcp){await ref.update({status:'fejl',fejl:errText({code:'not_granted'})}).catch(()=>{});return}
  try{
   const r=await mcp.callTool(SRV,'create_trigger',{name:('Besked fra dashboard til '+t.navn).slice(0,80),prompt:buildPrompt(id,t,tekst),initiation:'human_request',create_new_session_on_fire:true,environment_id:ENV,run_once_at:new Date(Date.now()+45e3).toISOString(),notifications:{push:true}});
@@ -529,19 +557,23 @@ async function send(){
   toast(`${t.navn} går i gang om ca. et minut`)}
  catch(e){console.error(e);const m=errText(e);await ref.update({status:'fejl',fejl:m}).catch(()=>{});toast(m)}
 }
+function send(){return sendTo(target(),$('#msg'),()=>{convOpen=true;$('#conv')._new=true;renderConv()})}
 function autosize(){const t=$('#msg');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
 $('#msg').addEventListener('input',()=>{autosize();renderComposer()});
 $('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 $('#send').addEventListener('click',send);
 let dict=null,listening=false,mcp=null;
-$('#mic').addEventListener('click',()=>{if(!dict)return;
+let dTa=null,dPart=null,dBtn=null;
+function micClick(btn,ta,part){if(!dict)return;
  if(listening){dict.stop().catch(()=>{});return}
- dict.start().catch(e=>{if(e?.code==='not_granted'){$('#mic').hidden=true;toast('Mikrofonen er ikke tilladt. Du kan stadig skrive.')}})});
+ dTa=ta;dPart=part;dBtn=btn;
+ dict.start().catch(e=>{if(e?.code==='not_granted'){btn.hidden=true;$('#mic').hidden=true;toast('Mikrofonen er ikke tilladt. Du kan stadig skrive.')}})}
+$('#mic').addEventListener('click',()=>micClick($('#mic'),$('#msg'),$('#partial')));
 (async()=>{try{dict=await claude.use('dictation')}catch(e){dict=null}
- if(!dict)return;$('#mic').hidden=false;
- dict.onPartial(({text})=>{$('#partial').textContent=text});
- dict.onFinal(({text})=>{const t=$('#msg');t.value=(t.value.trim()?t.value.replace(/\s*$/,' '):'')+text;$('#partial').textContent='';autosize();renderComposer()});
- dict.onState(({state})=>{listening=state==='listening';const b=$('#mic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',listening);b.setAttribute('aria-label',listening?'Stop optagelse':'Tal ind');if(!listening)$('#partial').textContent=''})})();
+ if(!dict)return;$('#mic').hidden=false;const cm=$('#cmic');if(cm)cm.hidden=false;
+ dict.onPartial(({text})=>{if(dPart)dPart.textContent=text});
+ dict.onFinal(({text})=>{const t=dTa||$('#msg');t.value=(t.value.trim()?t.value.replace(/\s*$/,' '):'')+text;if(dPart)dPart.textContent='';t.dispatchEvent(new Event('input'))});
+ dict.onState(({state})=>{listening=state==='listening';const b=dBtn||$('#mic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',listening);b.setAttribute('aria-label',listening?'Stop optagelse':'Tal ind');if(!listening&&dPart)dPart.textContent=''})})();
 (async()=>{try{mcp=await claude.use('mcp')}catch(e){mcp=null}})();
 function rowHTML(l){const lv=LV[l.niveau]?l.niveau:'info';
  return `<div class="row"><time>${esc(clock(l.tid))}</time><span class="lv ${lv}" title="${esc(LV[lv])}">${IC[lv]}</span>
@@ -596,12 +628,59 @@ function renderLog(){const q=$('#lq').value.trim().toLowerCase();
  const l=S.log.filter(x=>(!lFilter||x.niveau===lFilter)&&(!q||(nameOf(x.agent)+' '+x.tekst).toLowerCase().includes(q)));
  $('#loglist').innerHTML=l.map(rowHTML).join('')||emptyHTML('Intet at vise.')}
 
+let selCo=null,coTo=null,backCo=null;
+function coTarget(){const c=S.cos.find(x=>x.id===selCo)||{id:selCo,navn:selCo};
+ if(coTo){const a=S.ags.find(x=>x.id===coTo);if(a)return{type:'agent',id:a.id,navn:a.navn,obj:a}}
+ return{type:'virksomhed',id:c.id,navn:c.navn,obj:c}}
+function openCompany(id,to){
+ selCo=id;coTo=to||null;selAgent=null;backCo=null;
+ const c=S.cos.find(x=>x.id===id)||{id,navn:id};
+ const ip=$('#insp');ip.classList.add('wide');
+ ip.innerHTML=`<button class="x" id="iclose" aria-label="Luk">${IC.x}</button>
+  <div class="cohead"><span class="ic" aria-hidden="true">${IC.building}</span><div><h2 id="ititle">${esc(c.navn||id)}</h2><p>${esc(c.beskrivelse||'')}</p></div></div>
+  <div class="costats" id="costats"></div>
+  <h3>Agenter</h3><div id="coags"></div>
+  <h3>Samtale</h3>
+  <div class="rcp" id="corcp" role="group" aria-label="Skriv til"></div>
+  <div class="conv coconv" id="coconv" aria-live="polite"></div>
+  <div class="cocomp">
+   <div class="inrow">
+    <textarea id="cmsg" rows="1" aria-label="Besked"></textarea>
+    <button class="ibtn mic" id="cmic" ${dict?'':'hidden'} aria-label="Tal ind" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="ibtn send" id="csend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+   </div><div class="partial" id="cpartial"></div></div>`;
+ const ta=$('#cmsg');
+ ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px';$('#csend').disabled=!ta.value.trim()||sending});
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();coSend()}});
+ $('#csend').addEventListener('click',coSend);
+ $('#cmic').addEventListener('click',()=>micClick($('#cmic'),ta,$('#cpartial')));
+ renderCompany(true);
+ const wasOpen=ip.classList.contains('on');ip.classList.add('on');$('#scrim').classList.add('on');if(!wasOpen)ip.focus();
+}
+function coSend(){return sendTo(coTarget(),$('#cmsg'),()=>{$('#coconv')._new=true;renderCompany()})}
+function renderCompany(first){if(!selCo||!$('#coags'))return;
+ const ags=S.ags.filter(a=>a.virksomhed===selCo).sort((a,b)=>String(a.navn).localeCompare(b.navn,'da'));
+ const w=ags.filter(a=>stOf(a)==='arbejder').length,open=S.msgs.filter(m=>(m.til===selCo||ags.some(a=>a.id===m.til))&&/sendt|startet|arbejder/.test(m.status||'sendt')).length;
+ $('#costats').innerHTML=`<span>${ags.length} ${ags.length===1?'agent':'agenter'}</span><span>${w} arbejder nu</span><span>${open} ${open===1?'opgave':'opgaver'} i gang</span>`;
+ $('#coags').innerHTML=ags.length?ags.map(a=>{const s=stOf(a);return `<div class="coag ${coTo===a.id?'on':''}">
+   <div class="top"><span class="ava ${esc(s)}" aria-hidden="true">${esc(initials(a.navn))}</span><div class="t"><div class="nm">${esc(a.navn)}</div><div class="cnow">${esc(ST[s]||s)}${a.nu?' · '+esc(a.nu):''}${a.sidstAktiv?' · '+esc(ago(a.sidstAktiv)):''}</div></div>${mBadge(a)}</div>
+   ${skillChips(a)}
+   ${a.viaAgent?`<div class="cnow">Kører ikke selv endnu. Instrukser går via ${esc(nameOf(a.viaAgent))}.</div>`:''}
+   <div class="acts"><button class="btn pri" data-coto="${esc(a.id)}">Skriv til ${esc(a.navn)}</button><button class="btn" data-codet="${esc(a.id)}">Detaljer</button></div></div>`}).join(''):'<div class="empty-state">Ingen agenter i denne virksomhed endnu.</div>';
+ const c=S.cos.find(x=>x.id===selCo)||{navn:selCo};
+ $('#corcp').innerHTML=`<button data-coto="" aria-pressed="${!coTo}">Hele ${esc(c.navn)}</button>`+ags.map(a=>`<button data-coto="${esc(a.id)}" aria-pressed="${coTo===a.id}">${esc(a.navn)}</button>`).join('');
+ const t=coTarget(),cv=$('#coconv'),atEnd=cv.scrollHeight-cv.scrollTop-cv.clientHeight<40;
+ cv.innerHTML=convHTML(t);if(first||cv._new||atEnd){cv._new=false;const ip=$('#insp');if(!first)ip.scrollTop=ip.scrollHeight}
+ const ta=$('#cmsg');ta.placeholder=t.type==='virksomhed'?`Skriv til ${t.navn}. Den vælger selv den rigtige agent…`:t.obj?.viaAgent?`Instruks til ${t.navn} (går via ${nameOf(t.obj.viaAgent)})…`:`Skriv til ${t.navn}…`;$('#csend').disabled=!ta.value.trim()||sending;
+}
 function openAgent(id){
+ backCo=selCo&&$('#insp').classList.contains('on')?selCo:null;selCo=null;$('#insp').classList.remove('wide');
  selAgent=id;renderOrg();
  const a=S.ags.find(x=>x.id===id)||{id,navn:id};const s=stOf(a),lock=a.modelLaas||'auto';
  const evs=S.ev.filter(e=>e.agent===id).slice(0,3),logs=S.log.filter(l=>l.agent===id).slice(0,4);
  const co=S.cos.find(c=>c.id===a.virksomhed);
  $('#insp').innerHTML=`<button class="x" id="iclose" aria-label="Luk">${IC.x}</button>
+  ${backCo?`<button class="back" data-co-open="${esc(backCo)}">‹ Tilbage til ${esc((S.cos.find(c=>c.id===backCo)||{}).navn||'virksomheden')}</button>`:''}
   <div class="ava ${esc(s)}" style="width:48px;height:48px;font-size:15px" aria-hidden="true">${esc(initials(a.navn))}</div>
   <h2 id="ititle">${esc(a.navn||id)}</h2>
   <div class="role">${esc(a.rolle||'')}${co?' · '+esc(co.navn):a.virksomhed==='boss'?' · Boss\' stab':''}</div>
@@ -620,7 +699,7 @@ function openAgent(id){
  const wasOpen=$('#insp').classList.contains('on');
  $('#insp').classList.add('on');$('#scrim').classList.add('on');if(!wasOpen)$('#insp').focus();
 }
-function closeInsp(){$('#insp').classList.remove('on');$('#scrim').classList.remove('on');const id=selAgent;selAgent=null;renderOrg();
+function closeInsp(){selCo=null;backCo=null;$('#insp').classList.remove('on');$('#scrim').classList.remove('on');const id=selAgent;selAgent=null;renderOrg();
  const n=id&&document.querySelector(`[data-info="${CSS.escape(id)}"]`);n&&n.focus()}
 async function setLock(v){const id=selAgent;if(!db||!id)return toast('Ikke forbundet');
  const a=S.ags.find(x=>x.id===id),prev=a?.modelLaas||'auto';if(prev===v)return;
@@ -648,6 +727,9 @@ function route(){let t=location.hash.slice(1);if(!t){try{t=localStorage.getItem(
 
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g&&g.dataset.go){location.hash=g.dataset.go;scrollTo(0,0);return}
+ const co=e.target.closest('[data-co-open]');if(co){openCompany(co.dataset.coOpen);return}
+ const cto=e.target.closest('[data-coto]');if(cto){coTo=cto.dataset.coto||null;$('#coconv')._new=true;renderCompany();$('#cmsg').focus();return}
+ const cdt=e.target.closest('[data-codet]');if(cdt){openAgent(cdt.dataset.codet);return}
  const inf=e.target.closest('[data-info]');if(inf){openAgent(inf.dataset.info);return}
  const wr=e.target.closest('[data-write]');if(wr){closeInsp();setPick('agent',wr.dataset.write);return}
  const pk=e.target.closest('[data-pick]');if(pk){const [t,...r]=pk.dataset.pick.split(':');setPick(t,r.join(':'));return}
@@ -659,6 +741,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('#insp').classList.contains('on'))closeInsp();
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-co-open]')&&!e.target.matches('button')){e.preventDefault();openCompany(e.target.dataset.coOpen)}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-pick]')){e.preventDefault();const [t,...r]=e.target.dataset.pick.split(':');setPick(t,r.join(':'))}
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))location.hash=SECS[+e.key-1];
 });
@@ -667,6 +750,7 @@ $('#eagent').addEventListener('change',renderE);
 addEventListener('hashchange',route);
 
 function renderAll(){renderTop();renderOrg();renderComposer();renderConv();renderMsgs();renderRecent();renderF();renderE();renderS();renderLog();
+ if(selCo&&$('#insp').classList.contains('on'))renderCompany();
  if(selAgent&&$('#insp').classList.contains('on')){const y=$('#insp').scrollTop;openAgent(selAgent);$('#insp').scrollTop=y}}
 route();renderAll();
 setInterval(()=>{renderTop();renderOrg();renderConv();renderMsgs();renderRecent()},60000);

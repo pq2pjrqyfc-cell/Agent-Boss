@@ -27,7 +27,7 @@ const data = {
 // Faste testtilfælde: modtager med samtale, virksomhed, og agent uden samtale.
 const cases = [
   { navn: 'agent med samtale', pick: 'agent:ar-1' },
-  { navn: 'virksomhed', pick: 'virksomhed:vielsesguiden' },
+  { navn: 'virksomhed', pick: 'virksomhed:vielsesguiden', open: '[data-co-open="ai-radar"]' },
   { navn: 'agent uden samtale', pick: 'agent:vg-juridisk' }
 ];
 const stub = `window.claude={use:async(n)=>{if(n!=='db')throw new Error('no');const D=${JSON.stringify(data)};

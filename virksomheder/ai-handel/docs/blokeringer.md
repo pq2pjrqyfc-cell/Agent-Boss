@@ -9,10 +9,10 @@ Kilder: `docs/evidence/fase2-evidens-2026-12-14.md`.
 | B1 | Vælg virksomhedsform og opret CVR (enkeltmandsvirksomhed) på virk.dk med MitID | Ingen salg, betaling eller aftaler uden CVR | Mads (MitID) | 0 kr. (virk.dk) |
 | B2 | Momsregistrering (pligt over 50.000 kr./år) og senere OSS/IOSS ved EU-salg | Fase 2-gate; EU-salg | Mads (MitID) | 0 kr. |
 | B3 | Erhvervskonto i bank (Zento/Wise/anden) med KYC | Afstemt bankfeed er grundlaget for alle penge-regler | Mads | Ukendt; skal være 0 kr./md. |
-| B4 | Betalingsudbyder: Stripe (1,5 % + 1,80 kr., intet månedsgebyr) eller Flatpay Online (0 kr./md., 0,99 % EU-kort) | Checkout, PSP-webhooks | Mads (aftale + KYC) | Kun transaktionsgebyr |
-| B5 | Leverandøraftale (fx Printful/Gelato/Printify, gratis konti) + afklar hvem der er EU-ansvarlig operatør (GPSR) | Ingen livebestilling uden aftale og GPSR-svar | Mads (accept af vilkår) | 0 kr./md. ifølge deres sider |
+| B4 | Betalingsudbyder: anbefalet Flatpay Online (0 kr./md., 0,99 % EU-kort), Stripe som reserve – se docs/beslutninger/betaling-leverandoer-passkey.md | Checkout, PSP-webhooks | Mads (aftale + KYC) | Kun transaktionsgebyr |
+| B5 | Leverandøraftale: anbefalet Printful (EU-produktion). Udviklingsagenten forbereder; ejeren accepterer vilkår. GPSR: ejerens virksomhed står som producent | Ingen livebestilling uden aftale og GPSR-svar | Mads (accept af vilkår) | 0 kr./md. ifølge deres sider |
 | B6 | Salgskanal(er): egen shop uden fast abonnement og/eller markedsplads (Etsy kun egne designs/POD; dropshipping forbudt) | D04 | Mads (vilkår) | Etsy 0,20 USD pr. opslag + 6,5 % |
-| B7 | Domæne og hosting til ejerportal (passkey kræver et rigtigt domæne med HTTPS) | D10/D21: ejerens rigtige passkey kan først laves her | Mads (køb af domæne ~ et par hundrede kr./år = forbrug af startkapital) | Domæne; hosting kan være gratis |
+| B7 | Gratis Cloudflare-konto til ejerportal (adresse *.pages.dev – intet domænekøb nødvendigt) | D10/D21: ejerens rigtige passkey kan først laves her | Mads (opret konto) | 0 kr. |
 | B8 | Opret ejerens passkey (Face ID) via `ops/init_owner.py` på eget udstyr, når B7 findes | Alle beskyttede handlinger | Mads | 0 kr. |
 | B9 | Overfør startkapital (maks. 1.000 kr.) til erhvervskontoen | Ingen indkøb før afstemt kapital | Mads | 1.000 kr. |
 | B10 | Producentansvar for emballage (Dansk Producentansvar) – spørg om fjernsælger/mikrovirksomhed er omfattet | Kan blokere fysisk salg i DK | Mads (henvendelse) | Ukendt |

@@ -1,15 +1,16 @@
 # Ejer-blokeringer (samlet liste til Agent Boss)
 
-Opdateret 14-12-2026. Det her er ting, **kun ejeren (Mads)** kan gøre, eller som kræver en bindende aftale.
+Opdateret 15-12-2026. Det her er ting, **kun ejeren (Mads)** kan gøre, eller som kræver en bindende aftale.
 Udviklingsagenten har ikke gjort nogen af dem og må ikke. Intet haster, før fase 3-5 skal i luften.
 Kilder: `docs/evidence/fase2-evidens-2026-12-14.md`.
 
 | # | Hvad | Hvorfor det blokerer | Hvem | Koster |
 |---|---|---|---|---|
+| B0 | **Tal med a-kassen FØR CVR** (dagpenge: bibeskæftigelse, højst 30 uger, egne timer trækkes fra). Start først CVR, når alt andet er klar – se docs/beslutninger/jura-dagpenge-flatpay-vilkaar.md | De 30 uger tæller fra den måned, virksomheden starter | Mads (opkald til a-kasse) | 0 kr. |
 | B1 | Vælg virksomhedsform og opret CVR (enkeltmandsvirksomhed) på virk.dk med MitID | Ingen salg, betaling eller aftaler uden CVR | Mads (MitID) | 0 kr. (virk.dk) |
 | B2 | Momsregistrering (pligt over 50.000 kr./år) og senere OSS/IOSS ved EU-salg | Fase 2-gate; EU-salg | Mads (MitID) | 0 kr. |
 | B3 | Erhvervskonto i bank (Zento/Wise/anden) med KYC | Afstemt bankfeed er grundlaget for alle penge-regler | Mads | Ukendt; skal være 0 kr./md. |
-| B4 | Betalingsudbyder: anbefalet Flatpay Online (0 kr./md., 0,99 % EU-kort), Stripe som reserve – se docs/beslutninger/betaling-leverandoer-passkey.md | Checkout, PSP-webhooks | Mads (aftale + KYC) | Kun transaktionsgebyr |
+| B4 | Betalingsudbyder: anbefalet Flatpay Online (spørg om Frisbii-API, webhooks, testnøgler og selvudviklet shop; nej = Stripe) (0 kr./md., 0,99 % EU-kort), Stripe som reserve – se docs/beslutninger/betaling-leverandoer-passkey.md | Checkout, PSP-webhooks | Mads (aftale + KYC) | Kun transaktionsgebyr |
 | B5 | Leverandøraftale: anbefalet Printful (EU-produktion). Udviklingsagenten forbereder; ejeren accepterer vilkår. GPSR: ejerens virksomhed står som producent | Ingen livebestilling uden aftale og GPSR-svar | Mads (accept af vilkår) | 0 kr./md. ifølge deres sider |
 | B6 | Salgskanal(er): egen shop uden fast abonnement og/eller markedsplads (Etsy kun egne designs/POD; dropshipping forbudt) | D04 | Mads (vilkår) | Etsy 0,20 USD pr. opslag + 6,5 % |
 | B7 | Gratis Cloudflare-konto til ejerportal (adresse *.pages.dev – intet domænekøb nødvendigt) | D10/D21: ejerens rigtige passkey kan først laves her | Mads (opret konto) | 0 kr. |

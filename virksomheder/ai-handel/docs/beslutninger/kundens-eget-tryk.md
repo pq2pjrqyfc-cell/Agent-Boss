@@ -53,6 +53,6 @@ Ikke anbefalet nu: hættetrøje (indkøb over 100 kr.) og broderi (dyrere og kr�
 
 ## 6. Næste skridt (jeg gør det, i sandkasse, uden konti)
 
-1. Jura-rollen bekræfter fortrydelsesretsundtagelsen og ophavsretsansvaret med kilder (kommer med i tirsdagens faste kørsel).
-2. Produktresearch-rollen finder konkurrentpriser i Danmark for de 8 varer.
+1. Jura-rollen bekræfter fortrydelsesretsundtagelsen og ophavsretsansvaret med kilder (næste faste kørsel tirsdag 22-12).
+2. Produktresearch-rollen finder konkurrentpriser i Danmark for de 8 varer (første kørsel torsdag 17-12).
 3. Jeg bygger i koden: produkttypen "personlig" med upload-tjek, indholdstjek, forhåndsvisning med kundens godkendelse og automatisk sletning, plus tests. Lempelse af reglen om at holde beløbet tilbage laves først efter dit ja.

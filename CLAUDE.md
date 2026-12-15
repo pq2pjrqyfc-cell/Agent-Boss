@@ -62,6 +62,13 @@ Allerede på Mads' konto (brug dem, installer ikke igen):
 
 V1 kører kun på Claude-modeller. Omniroute og Azure er droppet; se boss-eksterne-udbydere, hvis en anden udbyder skal kobles på senere.
 
+## Garmin Watch Faces (virksomhed, oprettet 15-12-2026)
+
+Mappe: `virksomheder/garmin-watchfaces/` (README, blokeringer, skabeloner, watch faces).
+Agenter: gw-designer, gw-udvikler, gw-tester, gw-butik. Skills: **gw-proces** (arbejdsgangen), **gw-design**, **gw-monkeyc**, **gw-test**.
+Fast regel: hvert nyt watch face starter med konto-skillen **grill-me**. Intet bygges før designet er låst og Mads har set forhåndsvisningen.
+Byg sker i GitHub Actions (`.github/workflows/garmin-byg.yml`), fordi Claude-trådenes container ikke må nå Garmins servere. Udgivelse i Connect IQ Store kun med Mads' ja.
+
 ## Dashboardet
 
 Privat Claude-side: https://claude.ai/artifact/9U8Q5S7jd6F7emkLGXGL7k (slug `4492c00b-1310-42a2-a5b3-35603f67300b`).

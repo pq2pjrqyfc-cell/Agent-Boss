@@ -1,5 +1,5 @@
 {
-  "opdateret": "2026-12-14",
+  "opdateret": "2026-12-15",
   "dashboard": {
     "slug": "4492c00b-1310-42a2-a5b3-35603f67300b",
     "url": "https://claude.ai/artifact/9U8Q5S7jd6F7emkLGXGL7k"
@@ -28,6 +28,13 @@
       "navn": "Jobsøgning",
       "beskrivelse": "Ansøgninger og joblog",
       "raekkefoelge": 4
+    },
+    {
+      "id": "garmin-watchfaces",
+      "navn": "Garmin Watch Faces",
+      "beskrivelse": "AI bygger Garmin watch faces; hvert design starter med grill-me",
+      "raekkefoelge": 6,
+      "mappe": "virksomheder/garmin-watchfaces"
     }
   ],
   "agenter": [
@@ -153,6 +160,69 @@
       ],
       "triggerId": null,
       "jobbeskrivelse": "agents/jobbeskrivelser/job-jobkontrol.md"
+    },
+    {
+      "id": "gw-designer",
+      "navn": "Designchef",
+      "virksomhed": "garmin-watchfaces",
+      "type": "skill-agent",
+      "model": "sonnet",
+      "plan": "Når Mads vil have et nyt watch face",
+      "skills": [
+        "grill-me",
+        "gw-proces",
+        "gw-design",
+        "apple-design",
+        "ui-ux-pro-max"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/gw-designer.md"
+    },
+    {
+      "id": "gw-udvikler",
+      "navn": "Monkey C-udvikler",
+      "virksomhed": "garmin-watchfaces",
+      "type": "subagent",
+      "model": "sonnet",
+      "plan": "Når et design er godkendt",
+      "skills": [
+        "gw-proces",
+        "gw-monkeyc",
+        "ponytail",
+        "diagnosing-bugs"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/gw-udvikler.md"
+    },
+    {
+      "id": "gw-tester",
+      "navn": "Tester",
+      "virksomhed": "garmin-watchfaces",
+      "type": "subagent",
+      "model": "haiku",
+      "plan": "Efter hvert byg",
+      "skills": [
+        "gw-test",
+        "mp-code-review"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/gw-tester.md"
+    },
+    {
+      "id": "gw-butik",
+      "navn": "Butik og marketing",
+      "virksomhed": "garmin-watchfaces",
+      "type": "skill-agent",
+      "model": "sonnet",
+      "plan": "Kun efter Mads' ja til udgivelse",
+      "skills": [
+        "gw-proces",
+        "copywriting",
+        "aso",
+        "humanizer"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/gw-butik.md"
     }
   ]
 }

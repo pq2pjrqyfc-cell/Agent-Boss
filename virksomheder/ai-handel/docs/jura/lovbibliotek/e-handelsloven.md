@@ -1,8 +1,9 @@
 # E-handelsloven (lov om tjenester i informationssamfundet, herunder visse aspekter af elektronisk handel)
 
-- **Gældende version:** LOV nr. 227 af 22/04/2002 (Erhvervsministeriet), ændret ved LOV nr. 1765 af 28/12/2023 (§§ 14-16, DSA-håndhævelse) – UDLEDT (titel/nummer BEKRÆFTET på retsinformation; ændring set på lovguiden.dk)
+- **Gældende version:** LOV nr. 227 af 22/04/2002 (Erhvervsministeriet) – BEKRÆFTET (status "Valid" i retsinformations XML 15-12-2026; der findes ingen samlet lovbekendtgørelse).
+- **Senere ændringer** (BEKRÆFTET i retsinformations ændringsliste for loven): LOV nr. 569 af 10/05/2022 (styrket grænseoverskridende håndhævelse) og LOV nr. 1765 af 28/12/2023 (håndhævelse af DSA, §§ 14-16). Lovnumre UDLEDT af journalnumre (A20220056930 / A20230176530).
 - **Link (ELI):** https://www.retsinformation.dk/eli/lta/2002/227
-- Hentet: 15-12-2026. **Lovteksten kunne IKKE hentes** (PDF-hentning fejlede, siden kræver JavaScript) → paragraffer UKENDT ved denne kørsel.
+- Tjekket 15-12-2026 maskinelt: **retsinformation har kun metadata for denne gamle lov – ingen lovtekst i XML'en**, og PDF-adressen svarer 404. lovtidende.dk's sider kræver JavaScript. Den ordrette tekst kunne derfor stadig **ikke** hentes maskinelt. → paragraffer UDLEDT. Se "Åbne huller" i INDEX.
 
 ## Paragraffer der rammer Money Maker
 | § | Indhold | Status |
@@ -16,4 +17,4 @@
 - Webshoppen skal tydeligt vise, hvem vi er, og hvordan man kontakter os.
 - Kunden skal kunne se og rette fejl i ordren, før de betaler, og få en bekræftelse bagefter.
 - Lær af Forbrugerklagenævnet (omtalt 29/01/2026): en webshop kunne annullere en ordre med prisfejl, fordi mailen kun var en *bestillingsbekræftelse*. Skriv tydeligt, hvornår aftalen er bindende. UDLEDT via Dansk Erhverv.
-- **Næste kørsel:** hent den ordrette tekst (kræver at retsinformation.dk kan nås fuldt).
+- **Næste skridt:** den ordrette tekst kan kun læses i browseren på retsinformation.dk (siden kræver JavaScript). Kræver en kørsel med browserværktøj eller at Mads/udviklingsagenten kopierer §§ 7, 8, 11-13 ind. Lovtekst er fri for ophavsret (ophavsretslovens § 9).

@@ -32,7 +32,7 @@ Bliver leveringen forsinket ud over det lovede, skriver vi til dig. Du kan så v
 Du har 14 dages fortrydelsesret, når du handler hos os. Den gælder alle varer med **vores egne motiver**, også når du selv vælger farve og størrelse.
 
 - **Fristen** løber fra den dag, du (eller en person, du har udpeget) får varen i hænde.
-- **Sådan fortryder du:** Skriv en tydelig besked til [E-MAIL] inden fristen, fx med formularen nederst. Du skal ikke give en grund.
+- **Sådan fortryder du:** Brug knappen **»Fortryd aftale«** på [LINK TIL FORTRYDELSESFUNKTION]. Den kan altid findes i bunden af shoppen og i din ordrebekræftelse. Du skriver dit navn og ordrenummer og vælger, hvor kvitteringen skal sendes hen. Derefter trykker du **»Bekræft fortrydelse«**. Du får straks en kvittering på e-mail med dato og tidspunkt. Du kan også skrive til [E-MAIL] eller bruge formularen nederst. Du skal ikke give en grund.
 - **Returnering:** Send varen tilbage senest 14 dage efter, at du har fortrudt, til den adresse, vi giver dig. Varen sendes ikke til vores eget lager, for det har vi ikke. **Du betaler selv returfragten.**
 - **Pengene tilbage:** Vi tilbagebetaler hele købsbeløbet, inkl. den oprindelige fragt, senest 14 dage efter, at vi har fået din besked. Vi må dog vente, til vi har fået varen tilbage, eller til du har vist, at den er sendt. Pengene går tilbage på samme betalingsmiddel, og det koster dig intet.
 - **Varens stand:** Du må undersøge varen, som du ville gøre i en butik. Har du brugt den mere end det, kan vi trække værdiforringelsen fra beløbet.
@@ -83,5 +83,6 @@ Jeg meddeler herved, at jeg ønsker at gøre fortrydelsesretten gældende i forb
 ## Tekster, som shoppen skal vise (krav fra koden og loven)
 - **På en personlig vare, før købsknappen:** "Denne vare laves med dit eget motiv og har derfor ikke fortrydelsesret (forbrugeraftaleloven § 18, stk. 2, nr. 3). Reklamationsretten gælder stadig."
 - **Afkrydsning før betaling:** "Jeg har ret til at bruge billedet/teksten/logoet, og personer på billedet har givet samtykke."
+- **Fortrydelsesfunktion (FAL § 20 a, fra 19-06-2026):** en synlig knap »Fortryd aftale« i hele fortrydelsesfristen. Formularen beder om navn, ordre og hvor kvitteringen skal sendes hen, og afsluttes med »Bekræft fortrydelse«. En kvittering med indhold, dato og tidspunkt sendes straks på et varigt medium. Mail eller chat alene er ikke nok. Gatewayen afviser `publish_listing` for varer med fortrydelsesret, indtil kanalen har godkendt evidens `withdrawal_function` (Legal registrerer, QA godkender).
 - **I ordrebekræftelsen:** den samme oplysning om fortrydelsesret + disse betingelser + formularen (varigt medium). Mangler oplysningen, kan fristen blive forlænget op til 12 måneder (FAL § 19, stk. 4).
 - **På alle produktsider:** sælgers navn, postadresse og e-mail, billede, varetype og eventuelle advarsler på dansk (GPSR).

@@ -9,7 +9,7 @@ Reglerne ligger i `src/moneymaker/compliance.py` og håndhæves i `gateway.py`. 
 |---|---|---|---|
 | `propose_product` (vores eget AI-motiv) | Product Research | Varemærker/figurer, "i stil med …", kopi, fan art, logo, virkelige personer i titel og billedprompt | Afvist (`compliance`) |
 | `propose_product` med `personal: true` | Product Research | Varemærker i titlen | Afvist |
-| `publish_listing` | Sales Management | Sælgeroplysninger (navn, CVR, postadresse, e-mail) skal være sat; hele teksten tjekkes (se nedenfor); førpris = laveste pris de seneste 30 dage; prisen gemmes i `price_history` | Afvist (`trader_info` / `compliance`) |
+| `publish_listing` | Sales Management | Sælgeroplysninger (navn, CVR, postadresse, e-mail) skal være sat; varer med fortrydelsesret kræver godkendt evidens `withdrawal_function` for kanalen (FAL § 20 a); hele teksten tjekkes (se nedenfor); førpris = laveste pris de seneste 30 dage; prisen gemmes i `price_history` | Afvist (`trader_info` / `compliance`) |
 | `publish_marketing` (ny) | Marketing, Content Creation | Hele teksten tjekkes | Afvist |
 | `record_customer_design` (ny) | Kun upload-systemet (`system`), aldrig en AI-rolle | Kundens afkrydsning af rettigheder, varemærker i tekst og filnavn, automatisk indholdstjek (flagget, logoer, personer) | `rejected` (kan aldrig frigives) eller `held` (et menneske skal se det) |
 | `release_held_design` (ny) | Kun ejeren med passkey | Kun tilbageholdte designs | – |
@@ -38,4 +38,5 @@ Reglerne ligger i `src/moneymaker/compliance.py` og håndhæves i `gateway.py`. 
 ## Mangler (udviklingsagenten)
 1. Upload-flowet: forhåndsvisning, afkrydsning, indholdstjek-adapter, kald til `record_customer_design`, sletning efter 30 dage.
 2. Ordrebekræftelse med betingelser, formular og oplysning om personlige varer.
-3. Samtykkeløsning, hvis der nogensinde kommer ikke-nødvendige cookies.
+3. Fortrydelsesfunktionen »Fortryd aftale« → »Bekræft fortrydelse« med kvittering straks (FAL § 20 a) og derefter evidens `withdrawal_function` for kanalen.
+4. Samtykkeløsning, hvis der nogensinde kommer ikke-nødvendige cookies.

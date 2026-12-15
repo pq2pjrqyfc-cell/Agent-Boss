@@ -70,9 +70,12 @@ class DesignRules(unittest.TestCase):
 
 
 class GatewayRules(unittest.TestCase):
+    TRADER = ("company_name", "company_cvr", "company_postal_address", "company_email")
+
     def setUp(self):
         self.w = World()
         self.w.catalog()
+        self.w.evidence("ev-shop-wf", "channel", "shop", "withdrawal_function")
         with db.tx(self.w.con):
             for k, v in (("company_name", "Testfirma"), ("company_cvr", "12345678"),
                          ("company_postal_address", "Testvej 1, 1000 By"), ("company_email", "kontakt@example.org")):
@@ -101,6 +104,16 @@ class GatewayRules(unittest.TestCase):
         with db.tx(self.w.con):
             self.w.con.execute("DELETE FROM settings WHERE key='company_postal_address'")
         self.deny("trader_info", "sales_management", self.listing())
+
+    def test_listing_needs_withdrawal_button(self):
+        w = World()
+        w.catalog()
+        with db.tx(w.con):
+            for k in GatewayRules.TRADER:
+                w.con.execute("INSERT OR REPLACE INTO settings VALUES (?,?)", (k, "x"))
+        with self.assertRaises(Denied) as cm:
+            w.s("sales_management", self.listing())
+        self.assertEqual(cm.exception.code, "withdrawal_function")
 
     def test_before_price_rules(self):
         cut = self.listing(text="Tilbud! " + OK_TEXT, price_ore=14900, before_price_ore=19900)

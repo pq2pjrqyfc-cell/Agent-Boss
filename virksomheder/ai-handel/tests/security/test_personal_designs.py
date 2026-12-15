@@ -143,6 +143,7 @@ class Confirmation(Base):
         self.tmp = Path(tempfile.mkdtemp()) / "betingelser.md"
         text = P.TERMS.read_text(encoding="utf-8")
         for k, v in (("[BETALINGSUDBYDER]", "Flatpay"), ("[X–Y]", "3–6"), ("[LINK]", "https://example.org"),
+                     ("[LINK TIL FORTRYDELSESFUNKTION]", "https://example.org/fortryd"),
                      ("[KANTEDE PARENTESER]", "parenteser")):
             text = text.replace(k, v)
         self.tmp.write_text(text, encoding="utf-8")

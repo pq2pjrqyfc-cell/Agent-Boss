@@ -148,7 +148,7 @@ def render_order_confirmation(con, order_id: str, terms_path: Path = TERMS) -> s
                       "(forbrugeraftaleloven § 18, stk. 2, nr. 3). Reklamationsretten på 2 år gælder stadig.")
     else:
         withdrawal = ("Fortrydelsesret: Du har 14 dages fortrydelsesret fra den dag, du modtager varen. "
-                      "Brug formularen nederst eller skriv til os.")
+                      "Brug knappen »Fortryd aftale« (se afsnit 6), formularen nederst eller skriv til os.")
     parts = [
         f"Ordrebekræftelse – ordre {o['id']}",
         f"Sælger: {info['company_name']}, CVR {info['company_cvr']}, {info['company_postal_address']}, {info['company_email']}",

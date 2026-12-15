@@ -533,6 +533,10 @@ class Gateway:
             raise Denied("trader_info", "mangler " + ",".join(missing))
         channel, text = _str(a, "channel"), _str(a, "text", 5000)
         price = _int(a, "price_ore", 1, 10_000_000)
+        # FAL § 20 a (LOV 723/2025, fra 19-06-2026): synlig "Fortryd aftale"-funktion med kvittering straks.
+        # Kanalen skal have godkendt evidens (Legal registrerer, QA godkender), før varer med fortrydelsesret sælges.
+        if not p[1] and self._current_evidence("channel", channel, ("withdrawal_function",)):
+            raise Denied("withdrawal_function", "kanalen mangler godkendt fortrydelsesfunktion (FAL § 20 a)")
         before_ok = False
         if "before_price_ore" in a:
             before = _int(a, "before_price_ore", 1, 10_000_000)

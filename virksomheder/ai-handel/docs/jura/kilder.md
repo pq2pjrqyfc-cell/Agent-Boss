@@ -22,3 +22,5 @@ Mærker: **BEKRÆFTET** = læst på officiel side i dag · **UDLEDT** = sluttet 
 | GDPR-retsgrundlag og rettigheder | Art. 6, 13, 15-21 | Forordning 2016/679 (ikke læst i dag) | UDLEDT |
 | Bogføring: opbevaring 5 år | Bogføringsloven | Ikke læst i dag | UDLEDT |
 | GPSR: sælgeroplysninger på produktsiden | Navn, post- og e-mailadresse, billede, type, advarsler | Kommissionens retningslinjer C/2025/6233: https://eur-lex.europa.eu/eli/C/2025/6233/oj/eng | BEKRÆFTET (se rollekørsel 15-12) |
+| Digital fortrydelsesfunktion | FAL § 20 a: knap »Fortryd aftale«, let at finde i hele fristen, navn + aftale + kvitteringskanal, knap »Bekræft fortrydelse«, kvittering straks på varigt medium. I kraft 19-06-2026 (ikke med i LBK 1184/2025) | LOV nr. 723 af 20-06-2025: https://www.retsinformation.dk/eli/lta/2025/723/pdf (fundet af lovbiblioteket, PR #8) | BEKRÆFTET |
+| Garanti og holdbarhed, oplysningskrav | Nye krav fra 27-09-2026 (LOV 558/2025) | Ikke læst i denne PR; se lovbiblioteket PR #8 | UKENDT her |

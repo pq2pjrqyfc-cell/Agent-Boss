@@ -17,6 +17,7 @@ SOURCES=(
   "apple-design|dickwu/apple-design-skill|244c4464ceac61de5aedbf5e406fe4734bade999"
   "humanizer|blader/humanizer|a7d8ee075f06e624024beac0d4485b179a5e16ab"
   "anthropic|anthropics/skills|c82f95bc9d46711013adb11f692bcd915f559ce0"
+  "uupm|nextlevelbuilder/ui-ux-pro-max-skill|8b1c52645dde6310ec1e2635b26ee59cd54a28c1"
 )
 
 fetch() { # navn repo commit
@@ -44,4 +45,5 @@ put "$TMP/apple-design/plugin/skills/apple-design" "apple-design"
 put "$TMP/humanizer/skills/humanizer" "humanizer"
 put "$TMP/anthropic/skills/webapp-testing" "webapp-testing"   # Apache-2.0, licens ligger i mappen (LICENSE.txt)
 cp "$TMP/anthropic/skills/webapp-testing/LICENSE.txt" "$LIC/anthropic-webapp-testing.LICENSE"
+put "$TMP/uupm/.claude/skills/ui-ux-pro-max" "ui-ux-pro-max"   # kun hoved-skillen; ingen hooks, kun lokale Python-scripts
 echo "Færdig. Læs 'git diff --stat' og ændringerne, før du committer."

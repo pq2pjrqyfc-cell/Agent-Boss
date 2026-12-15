@@ -11,6 +11,10 @@ Opdatér kun med `scripts/vendor-skills.sh` efter Mads' ja, og læs diffen førs
 | Apple Design | github.com/dickwu/apple-design-skill | 244c4464ceac | MIT | Skillen `apple-design` (plugin-udgaven med den kuraterede guide). |
 | Humanizer | github.com/blader/humanizer | a7d8ee075f06 | MIT | Skillen `humanizer`. |
 | Anthropic skills | github.com/anthropics/skills | c82f95bc9d46 | Apache-2.0 | Kun `webapp-testing` (Playwright-test af web-sider), til Sandkassen. Gennemlæst 14-12-2026: kun lokale scripts, intet sendes ud. |
+| UI UX Pro Max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | 8b1c52645dde | MIT | Kun hoved-skillen `ui-ux-pro-max` (stil-, farve-, font- og UX-database med lokalt søgescript). Gennemlæst 15-12-2026: ingen netværkskald, ingen hooks. Til dashboardets testversion i Sandkassen. |
+
+Ikke installeret:
+- **RTK** (github.com/rtk-ai/rtk, Apache-2.0 + BUSL-1.1): sparer tokens ved at komprimere kommando-output via et hook og et program. Hooks fra repoet kører ikke i cloud-tråde, og programmet findes ikke i containeren. Kan i stedet installeres på Mads' egen pc eller via miljøets opsætningsscript (Mads' indstilling).
 
 Allerede på Mads' konto, derfor ikke kopieret hertil:
 - **Caveman** (github.com/JuliusBrussee/caveman, Apache-2.0): plugin på kontoen. `.caveman/config.json` sætter den til at starte slukket (`manual`) i dette repo, så Boss ikke skriver hulemandssprog til Mads.

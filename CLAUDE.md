@@ -51,6 +51,10 @@ Skills i `.claude/skills/`, hentet fra de originale kilder og låst til genneml�
 - **Corey Haines marketing** (coreyhaines31/marketingskills): copywriting, seo-audit, launch, pricing m.fl. – til Vielsesguidens og AI-radarens markedsføring.
 - **Apple Design** (dickwu/apple-design-skill): design-review og skærme i Apples stil (dashboard, Vielsesguiden).
 - **Humanizer** (blader/humanizer): få tekst til at lyde menneskelig – før tekster sendes til mennesker.
+- **UI UX Pro Max** (nextlevelbuilder/ui-ux-pro-max-skill): stil-, farve-, font- og UX-database til design af dashboardet og andre skærme. Brug sammen med Apple Design.
+- **webapp-testing** (anthropics/skills): test hjemmesider og dashboardet i en rigtig browser (Sandkassen).
+
+Ikke installeret: **RTK** (token-spareren) virker kun som hook + program på en pc; hooks kører ikke i cloud-tråde. Se `third_party/SOURCES.md`.
 
 Allerede på Mads' konto (brug dem, installer ikke igen):
 - **Caveman**: kort "hulemandssprog". Brug KUN til interne noter mellem agenter for at spare tokens – aldrig i beskeder til Mads. Den er sat til at starte slukket i dette repo (`.caveman/config.json`).

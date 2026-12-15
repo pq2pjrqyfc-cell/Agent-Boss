@@ -55,3 +55,11 @@ Ingen række er "færdig i drift". Mocks godkender aldrig livehandel.
 ## Data- og opgavekontrakt
 Opgave: `{"task_id","decision_ids":["D03"],"role","mode":"sandbox","inputs":{},"allowed_tools":[],"max_cost_ore","status","evidence","proposed_actions","qa_status","blockers"}` – valideret i `orchestration.py`.
 Resultat fra en rolle: `{"status","findings","sources","uncertainty","proposed_actions":[{"tool":…}],"tests","blockers"}`.
+
+## Lovkrav fra lovbiblioteket (L-krav, skal være opfyldt før salg)
+Kilde: jura-rollens lovbibliotek (draft-PR #8), eskaleret 15-12-2026. Status: ÅBEN indtil shoppen er bygget og testet.
+
+| ID | Krav | Kilde | Hvor det håndhæves | Status |
+|---|---|---|---|---|
+| L01 | Synlig digital "Fortryd køb"-funktion i shoppen, der straks giver kunden en digital kvittering (gælder varer med fortrydelsesret) | Forbrugeraftaleloven § 20 a (LOV 723/2025, i kraft 19-06-2026) | Shop-frontend + gate: ingen `publish_listing` af almindelige varer på en kanal uden godkendt evidens `withdrawal_function` for kanalen | Gate håndhævet i PR 7 (ac596ce); knappen i shoppen ÅBEN |
+| L02 | Ingen udokumenterede grønne/miljø-udsagn i produkttekster og markedsføring ("bæredygtig", "miljøvenlig", "CO2-neutral" o.l.) | LOV 558/2025 (i kraft 27-09-2026) | `compliance.check_marketing_text` (jura-tråden): grønne udsagn afvises altid | Håndhævet i PR 7 |

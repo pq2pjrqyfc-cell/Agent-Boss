@@ -41,6 +41,7 @@ Opdateret 14-12-2026 af udviklingsagenten (AI Business Development Agent) til Ag
 - Claude-sessioner er ikke en 24/7-runtime. 24/7, 99,9 % oppetid og 98 % automation er mål, ikke opnået.
 
 ## Resterende risici
+- **Nye lovkrav (15-12):** L01 digital "Fortryd køb"-knap med kvittering (FAL § 20 a) og L02 forbud mod udokumenterede grønne udsagn – se docs/requirements.md. Skal være på plads før salg.
 - Runde 3-rettelserne er dækket af regressionstests, men ikke genreviewet uafhængigt.
 - **Langsom start:** for at undgå overtræk holdes hele kundebeløbet tilbage i 30-dages returvinduet. Med 1.000 kr. kan der kun finansieres ca. 8 ordrer ad gangen i starten. Kan lempes med dokumenterede returrater (ejerbeslutning).
 - Ingen rigtig ejerportal endnu (passkey kræver domæne).

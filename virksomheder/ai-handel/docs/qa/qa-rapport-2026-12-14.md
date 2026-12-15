@@ -25,3 +25,17 @@ QA blev udført af separate reviewer-agenter, der ikke skrev koden, og som kun m
 | Lav | Fragt op til 1.000 kr., evidens uden øvre gyldighed, worker stoppede ved én afvisning | Fragt ≤200 kr., evidens ≤400 dage, worker fortsætter | dækket af suite |
 
 **Ikke gjort endnu:** en tredje uafhængig runde på runde 2-rettelserne. De er dækket af nye regressionstests skrevet af udviklingsagenten (ikke uafhængigt). Anbefales før fase 3 erklæres bestået.
+
+## Runde 3 (verifikation af runde 2): 8 af 8 bestået, 5 nye fund – alle rettet
+| Alvor | Fund | Rettelse | Test |
+|---|---|---|---|
+| Høj | Delvis refundering før bestilling kom forbi marginkontrollen | Bestilling kræver `refunded_ore = 0`; udbetaling fratrækker refunderet beløb | test_partial_refund_blocks_supplier_order |
+| Høj | Refunderinger efter udbetaling kunne give overtræk (pengene var brugt på nye ordrer) | Hele det refunderbare beløb holdes tilbage i returvinduet (30 dage), derefter kun moms | test_refunds_after_payout_cannot_overdraw |
+| Mellem | Udløbet landeevidens blev ikke tjekket ved bestilling | Tjekkes ved hver bestilling | test_expired_country_evidence_blocks |
+| Mellem | Enhver evidens-rolle kunne registrere momssats | Kun Legal & Compliance for moms/forbrugerret/told | test_only_legal_records_vat |
+| Mellem | Adapter uden `is_mock` blev behandlet som mock (fail open) | Kun udtrykkeligt `is_mock is True` til sandkasse, `is_mock is False` + scoped credentials til live | test_adapter_without_is_mock_fails_closed |
+| Lav | Abonnement tjekket mod midler; `cost_ore`-type; Dxx-validering | Rettet | dækket af suite |
+
+Kendt og accepteret (lav): en ejergodkendelse kan indsendes af den, der har den præcise handling, mens den er gyldig (5 min); den er stadig bundet til handlingens hash. Fragt indgår ikke i 100-kr.-grænsen for indkøb (fragt maks. 200 kr. separat), i tråd med D05's ordlyd "indkøb".
+
+**Konsekvens af H2-rettelsen (vigtig for forretningen):** med 1.000 kr. og fuld tilbageholdelse i 30 dage kan virksomheden kun finansiere ca. 8 ordrer ad gangen i starten. I simuleringen blev 71 betalte ordrer afvist for manglende midler og automatisk refunderet. Det er sikkert (aldrig overtræk), men langsomt. Reglen kan senere lempes, når faktiske returrater er dokumenteret – det er en ejerbeslutning.

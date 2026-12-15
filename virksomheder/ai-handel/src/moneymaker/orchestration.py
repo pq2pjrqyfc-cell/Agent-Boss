@@ -40,7 +40,7 @@ class Orchestrator:
             raise TaskError("kun sandbox-opgaver før fasegates er bestået")
         if spec["max_cost_ore"] < 0:
             raise TaskError("negativt budget")
-        if not all(isinstance(d, str) and len(d) == 3 and d[0] == "D" and 1 <= int(d[1:]) <= 25 for d in spec["decision_ids"]):
+        if not all(isinstance(d, str) and len(d) == 3 and d[0] == "D" and d[1:].isdigit() and 1 <= int(d[1:]) <= 25 for d in spec["decision_ids"]):
             raise TaskError("decision_ids skal være D01-D25")
         tid = str(uuid.uuid4())
         with tx(self.con):
@@ -74,7 +74,7 @@ class Orchestrator:
             t = self._get(task_id)
             if t["assigned_to"] != agent_id or t["status"] != "running":
                 raise TaskError("kun den tildelte agent kan aflevere")
-            if cost_ore < 0 or t["spent_ore"] + cost_ore > t["max_cost_ore"]:
+            if type(cost_ore) is not int or cost_ore < 0 or t["spent_ore"] + cost_ore > t["max_cost_ore"]:
                 self.con.execute("UPDATE tasks SET status='failed', blockers=?, updated_at=? WHERE task_id=?",
                                  (json.dumps(["budget overskredet"]), now(), task_id))
                 audit.append(self.con, agent_id, "task_result", "denied", {"task_id": task_id, "reason": "budget"})

@@ -57,13 +57,17 @@ def bank_balance(con) -> int:
 
 def available_funds(con) -> int:
     """Disponible midler (P03, D06): afstemte og afregnede bankmidler minus aktive reservationer,
-    sikkerhedsreserve, samt moms og returreserve for de ordrer, hvis udbetaling allerede står i banken
-    (pengene er der, men tilhører SKAT/kommende returer). Afventende udbetalinger tæller ikke."""
+    sikkerhedsreserve og kundepenge, der stadig kan kræves tilbage.
+    For udbetalte ordrer holdes hele det refunderbare beløb tilbage, indtil returvinduet er udløbet;
+    derefter holdes kun momsen tilbage. Afventende udbetalinger tæller ikke."""
     res = con.execute("SELECT COALESCE(SUM(amount_ore),0) FROM reservations WHERE status='active'").fetchone()[0]
     reserve = int(setting(con, "safety_reserve_ore", "10000"))
-    owed = con.execute("""SELECT COALESCE(SUM(o.vat_ore + o.return_reserve_ore),0) FROM orders o
-                          WHERE o.status NOT IN ('refunded','returned','cancelled') AND EXISTS (
-                            SELECT 1 FROM bank_entries b WHERE b.kind='payout' AND b.ref=o.id AND b.reconciled=1 AND b.settled=1)""").fetchone()[0]
+    window = int(setting(con, "return_window_s", str(30 * 86400)))
+    owed = con.execute("""SELECT COALESCE(SUM(CASE WHEN o.created_at + ? > ? THEN o.gross_ore - o.refunded_ore
+                                                   ELSE o.vat_ore END),0)
+                          FROM orders o WHERE o.status NOT IN ('refunded','returned','cancelled') AND EXISTS (
+                            SELECT 1 FROM bank_entries b WHERE b.kind='payout' AND b.ref=o.id AND b.reconciled=1 AND b.settled=1)""",
+                       (window, now())).fetchone()[0]
     return bank_balance(con) - res - reserve - owed
 
 
@@ -157,7 +161,7 @@ class Gateway:
         if any(g not in passed for g in LIVE_REQUIRED_GATES):
             raise Denied("live_gate", "fasegates 1-7 er ikke bestået")
         adapter = adapter if adapter is not None else self.adapters.get(kind)
-        if adapter is None or getattr(adapter, "is_mock", True) or not getattr(adapter, "scoped_credentials", False):
+        if adapter is None or getattr(adapter, "is_mock", None) is not False or getattr(adapter, "scoped_credentials", False) is not True:
             raise Denied("live_adapter", "ingen verificeret liveadapter med scoped credentials")
 
     # ------------------------- penge og bank ----------------------------
@@ -229,7 +233,7 @@ class Gateway:
             if not o or not o["payment_verified"] or o["status"] in FINAL:
                 raise Denied("payout_ref", "udbetaling uden gyldig betalt ordre")
             paid = self.con.execute("SELECT COALESCE(SUM(amount_ore),0) FROM bank_entries WHERE kind='payout' AND ref=?", (ref,)).fetchone()[0]
-            if paid + amt > o["gross_ore"] - o["fee_ore"]:
+            if paid + amt > o["gross_ore"] - o["fee_ore"] - o["refunded_ore"]:
                 raise Denied("payout_amount", "udbetaling større end ordrens nettobeløb")
         self._bank(_str(a, "id"), amt, kind, ref)
         return {"balance_ore": bank_balance(self.con)}
@@ -248,6 +252,9 @@ class Gateway:
         if not now() < _int(a, "valid_until") <= now() + 400 * 86400:
             raise Denied("evidence_validity", "gyldighed skal være i fremtiden og højst 400 dage")
         value = _int(a, "value_int", 0, 10**9) if "value_int" in a else None
+        role = self.con.execute("SELECT role FROM principals WHERE id=?", (who,)).fetchone()[0]
+        if a.get("evidence_kind") in ("vat", "consumer_law", "shipping_customs") and role != "legal_compliance":
+            raise Denied("role", "kun Legal & Compliance registrerer juridisk evidens for lande")
         if not _str(a, "source_url", 500).startswith("https://"):
             raise Denied("evidence_source", "kilde skal være https")
         self.con.execute("INSERT INTO evidence (id, subject_type, subject_id, kind, value_int, source_url, fetched_at, valid_until, created_by) VALUES (?,?,?,?,?,?,?,?,?)",
@@ -369,8 +376,12 @@ class Gateway:
             return {"status": "duplicate"}
         if not o["payment_verified"] or o["status"] != "payment_verified":
             raise Denied("payment", "betaling ikke verificeret")
+        if o["refunded_ore"] != 0:
+            raise Denied("refunded", "ordren er helt eller delvist refunderet")
         if not c.execute("SELECT 1 FROM countries WHERE code=? AND approved=1", (o["country"],)).fetchone():
             raise Denied("country", "land ikke godkendt")
+        if self._current_evidence("country", o["country"], ("vat", "consumer_law", "shipping_customs")):
+            raise Denied("country", "landets evidens er udløbet")
         prod = c.execute("SELECT * FROM products WHERE id=?", (o["product_id"],)).fetchone()
         if not prod or prod["status"] != "approved" or not prod["approved_by"] or prod["approved_by"] == prod["selected_by"]:
             raise Denied("product", "produkt ikke uafhængigt godkendt")
@@ -488,7 +499,9 @@ class Gateway:
         text = json.dumps({k: v for k, v in a.items() if k != "category"}, ensure_ascii=False).lower()
         if cat not in SUBSCRIPTION_CATEGORIES or "webshop" in text or "shopify" in text:
             raise Denied("prohibited", "kun tilladte abonnementskategorier; faste webshopabonnementer er forbudt")
-        _int(a, "amount_ore", 0)
+        amt = _int(a, "amount_ore", 0)
+        if amt > available_funds(self.con):
+            raise Denied("insufficient_funds", "abonnementet kan ikke betales af disponible midler")
         return {"recorded": True}
 
     def _do_private_payout(self, who, a):

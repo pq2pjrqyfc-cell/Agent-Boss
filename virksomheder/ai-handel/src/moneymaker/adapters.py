@@ -61,8 +61,8 @@ def _run(gw, submit, supplier, max_attempts):
                 gw.require_live("place_supplier_order", adapter=supplier)  # den adapter der faktisk bruges
             except Denied:
                 continue
-        elif not getattr(supplier, "is_mock", True):
-            continue
+        elif getattr(supplier, "is_mock", None) is not True:
+            continue  # fail closed: sandbox-ordrer kun til adaptere, der udtrykkeligt er mocks
         stopped = setting(con, "emergency_stop") == "1"
         if ob["status"] == "uncertain":
             ref = supplier.lookup(key)

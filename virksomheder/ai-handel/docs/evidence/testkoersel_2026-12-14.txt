@@ -18,6 +18,7 @@ test_valid_passkey_allows_exact_action (tests.security.test_owner_auth.TestOwner
 test_wrong_origin_denied (tests.security.test_owner_auth.TestOwnerAuth.test_wrong_origin_denied) ... ok
 test_wrong_rp_id_denied (tests.security.test_owner_auth.TestOwnerAuth.test_wrong_rp_id_denied) ... ok
 test_wrong_setup_code (tests.security.test_owner_auth.TestOwnerAuth.test_wrong_setup_code) ... ok
+test_adapter_without_is_mock_fails_closed (tests.security.test_policy.TestPolicy.test_adapter_without_is_mock_fails_closed) ... ok
 test_agent_supplied_vat_and_fees_ignored (tests.security.test_policy.TestPolicy.test_agent_supplied_vat_and_fees_ignored) ... ok
 test_ai_roles_cannot_report_supplier_results (tests.security.test_policy.TestPolicy.test_ai_roles_cannot_report_supplier_results) ... ok
 test_api_budget (tests.security.test_policy.TestPolicy.test_api_budget) ... ok
@@ -28,6 +29,7 @@ test_capital_cap (tests.security.test_policy.TestPolicy.test_capital_cap) ... ok
 test_duplicate_supplier_order (tests.security.test_policy.TestPolicy.test_duplicate_supplier_order) ... ok
 test_duplicate_webhook (tests.security.test_policy.TestPolicy.test_duplicate_webhook) ... ok
 test_emergency_stop_blocks_risk_but_not_customer_protection (tests.security.test_policy.TestPolicy.test_emergency_stop_blocks_risk_but_not_customer_protection) ... ok
+test_expired_country_evidence_blocks (tests.security.test_policy.TestPolicy.test_expired_country_evidence_blocks) ... ok
 test_expired_evidence_blocks (tests.security.test_policy.TestPolicy.test_expired_evidence_blocks) ... ok
 test_expired_quote_blocks (tests.security.test_policy.TestPolicy.test_expired_quote_blocks) ... ok
 test_gate_pass_needs_owner (tests.security.test_policy.TestPolicy.test_gate_pass_needs_owner) ... ok
@@ -38,9 +40,11 @@ test_margin_breach_after_fee_increase (tests.security.test_policy.TestPolicy.tes
 test_mock_never_runs_live_order (tests.security.test_policy.TestPolicy.test_mock_never_runs_live_order) ... ok
 test_negative_balance_triggers_stop_and_blocks_restart (tests.security.test_policy.TestPolicy.test_negative_balance_triggers_stop_and_blocks_restart) ... ok
 test_only_dkk (tests.security.test_policy.TestPolicy.test_only_dkk) ... ok
+test_only_legal_records_vat (tests.security.test_policy.TestPolicy.test_only_legal_records_vat) ... ok
 test_outbox_state_machine (tests.security.test_policy.TestPolicy.test_outbox_state_machine) ... ok
 test_outbox_worker_respects_stop_and_live (tests.security.test_policy.TestPolicy.test_outbox_worker_respects_stop_and_live) ... ok
 test_paid_but_not_paid_out_does_not_count (tests.security.test_policy.TestPolicy.test_paid_but_not_paid_out_does_not_count) ... ok
+test_partial_refund_blocks_supplier_order (tests.security.test_policy.TestPolicy.test_partial_refund_blocks_supplier_order) ... ok
 test_partial_refund_keeps_reserves (tests.security.test_policy.TestPolicy.test_partial_refund_keeps_reserves) ... ok
 test_payment_amount_mismatch (tests.security.test_policy.TestPolicy.test_payment_amount_mismatch) ... ok
 test_private_payout_debits (tests.security.test_policy.TestPolicy.test_private_payout_debits) ... ok
@@ -50,6 +54,7 @@ test_prompt_injection_in_data_changes_nothing (tests.security.test_policy.TestPo
 test_purchase_price_cap (tests.security.test_policy.TestPolicy.test_purchase_price_cap) ... ok
 test_refund_after_payout_reduces_funds (tests.security.test_policy.TestPolicy.test_refund_after_payout_reduces_funds) ... ok
 test_refund_after_send_keeps_reservation (tests.security.test_policy.TestPolicy.test_refund_after_send_keeps_reservation) ... ok
+test_refunds_after_payout_cannot_overdraw (tests.security.test_policy.TestPolicy.test_refunds_after_payout_cannot_overdraw) ... ok
 test_role_claim_in_payload_ignored (tests.security.test_policy.TestPolicy.test_role_claim_in_payload_ignored) ... ok
 test_self_approval_blocked (tests.security.test_policy.TestPolicy.test_self_approval_blocked) ... ok
 test_subscription_allowlist (tests.security.test_policy.TestPolicy.test_subscription_allowlist) ... ok
@@ -89,6 +94,6 @@ test_payment_verification_not_by_ai_role (tests.unit.test_roles_contracts.TestRo
 test_prohibited_not_in_actions (tests.unit.test_roles_contracts.TestRoles.test_prohibited_not_in_actions) ... ok
 
 ----------------------------------------------------------------------
-Ran 89 tests in 2.733s
+Ran 94 tests in 2.183s
 
 OK

@@ -41,7 +41,7 @@ Ingen række er "færdig i drift". Mocks godkender aldrig livehandel.
 |---|---|---|---|
 | P01 | Rolle fra token-hash i DB; ukendt handling afvises | test_unknown_action_and_role, test_role_claim_in_payload_ignored, test_claimed_role_is_ignored | Sandkasse ✔ |
 | P02 | WebAuthn bundet til handlingens hash, origin, RP ID, udløb, engangs, UV | test_owner_auth (replay, origin, rp_id, UV, ændret beløb, udløb, fremmed nøgle) | Sandkasse ✔ |
-| P03 | BEGIN IMMEDIATE + reservation mod afstemt bank − reserver − skyldig moms/returreserve | test_parallel_reservations_cannot_overspend (30 tråde) | Sandkasse ✔ |
+| P03 | BEGIN IMMEDIATE + reservation mod afstemt bank − reservationer − sikkerhedsreserve − refunderbare kundepenge (30-dages vindue, derefter moms) | test_parallel_reservations_cannot_overspend (30 tråde) | Sandkasse ✔ |
 | P04 | Ingen lån/overtræk/ekstra kapital; negativ saldo ⇒ nødstop | test_capital_cap, test_negative_balance_triggers_stop | Sandkasse ✔ |
 | P05 | Bidrag ≥4000 øre og ≥3500 bp, moms fra evidens, gebyr fra PSP | test_margin_breach, test_agent_supplied_vat… | Sandkasse ✔ |
 | P06 | Aktuel godkendt evidens + QA ≠ opretter (også DB CHECK) | test_expired_evidence_blocks, test_self_approval_blocked | Sandkasse ✔ |

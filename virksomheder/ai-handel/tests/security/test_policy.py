@@ -182,7 +182,9 @@ class TestPolicy(unittest.TestCase):
         self.w.s("system", {"kind": "record_bank_entry", "id": "po", "amount_ore": 19400, "entry_kind": "payout", "ref": "o1"})
         before = gateway.available_funds(self.w.con)
         self.w.s("customer_service", {"kind": "refund_customer", "order_id": "o1"})
-        self.assertLess(gateway.available_funds(self.w.con), before)
+        # beløbet var allerede holdt tilbage i returvinduet, så refunderingen må ikke gøre flere penge frie
+        self.assertLessEqual(gateway.available_funds(self.w.con), before)
+        self.assertEqual(gateway.bank_balance(self.w.con), 75000 - 6400 + 19400 - 19900)
 
     def test_vat_rate_comes_from_evidence_not_qa(self):  # QA2-fund N1
         self.w.s("quality_assurance", {"kind": "approve_country", "code": "DK", "vat_bps": 0})
@@ -214,7 +216,7 @@ class TestPolicy(unittest.TestCase):
         self.w.s("system", {"kind": "record_bank_entry", "id": "po", "amount_ore": 19400, "entry_kind": "payout", "ref": "o1"})
         before = gateway.available_funds(self.w.con)
         self.w.s("customer_service", {"kind": "refund_customer", "order_id": "o1", "amount_ore": 1})
-        self.assertEqual(gateway.available_funds(self.w.con), before - 1)
+        self.assertEqual(gateway.available_funds(self.w.con), before)  # lås og bank falder lige meget
         self.w.s("customer_service", {"kind": "refund_customer", "order_id": "o1"})  # resten
         self.assertEqual(self.w.con.execute("SELECT refunded_ore, status FROM orders").fetchone()[:], (19900, "refunded"))
 
@@ -222,6 +224,59 @@ class TestPolicy(unittest.TestCase):
         self.w.order("o1")
         self.w.s("order_management", dict(PLACE))
         self.deny("role", "order_management", {"kind": "record_supplier_result", "idempotency_key": "supplier_order:o1", "result": "rejected"})
+
+    def test_partial_refund_blocks_supplier_order(self):  # QA3-fund H1
+        self.w.order("o1")
+        self.w.s("customer_service", {"kind": "refund_customer", "order_id": "o1", "amount_ore": 19899})
+        self.deny("refunded", "order_management", dict(PLACE))
+
+    def test_refunds_after_payout_cannot_overdraw(self):  # QA3-fund H2
+        paid = []
+        for i in range(10):
+            self.w.order(f"a{i}")
+            try:
+                self.w.s("order_management", {**PLACE, "order_id": f"a{i}"})
+            except Denied:
+                continue
+            self.w.s("system", {"kind": "record_supplier_result", "idempotency_key": f"supplier_order:a{i}", "result": "confirmed", "external_ref": "r"})
+            self.w.s("system", {"kind": "record_bank_entry", "id": f"po{i}", "amount_ore": 19400, "entry_kind": "payout", "ref": f"a{i}"})
+            paid.append(f"a{i}")
+        self.assertGreater(len(paid), 3)
+        for i in range(40):
+            self.w.order(f"b{i}")
+            try:
+                self.w.s("order_management", {**PLACE, "order_id": f"b{i}"})
+                self.w.s("system", {"kind": "record_supplier_result", "idempotency_key": f"supplier_order:b{i}", "result": "confirmed", "external_ref": "r"})
+            except Denied:
+                pass
+        for oid in paid:
+            self.w.s("customer_service", {"kind": "refund_customer", "order_id": oid})
+        self.assertGreaterEqual(gateway.bank_balance(self.w.con), 0)
+        self.assertIsNone(gateway.setting(self.w.con, "emergency_stop"))
+
+    def test_expired_country_evidence_blocks(self):  # QA3-fund M1
+        self.w.order("o1")
+        self.w.con.execute("UPDATE evidence SET valid_until=1 WHERE id='ev-DK-consumer_law'")
+        self.deny("country", "order_management", dict(PLACE))
+
+    def test_only_legal_records_vat(self):  # QA3-fund M2
+        self.deny("role", "market_research", {"kind": "record_evidence", "id": "v0", "subject_type": "country", "subject_id": "DK",
+                                              "evidence_kind": "vat", "value_int": 0, "source_url": "https://x.dk", "valid_until": now() + 99})
+
+    def test_adapter_without_is_mock_fails_closed(self):  # QA3-fund M3
+        from moneymaker.adapters import run_outbox
+
+        class Real:
+            calls = 0
+            def place_order(self, k, p):
+                Real.calls += 1
+                return "confirmed", "x"
+            def lookup(self, k):
+                return None
+        self.w.order("o1")
+        self.w.s("order_management", dict(PLACE))
+        run_outbox(self.w.gw, self.w.tok["system"], Real())
+        self.assertEqual(Real.calls, 0)
 
     def test_private_payout_debits(self):  # QA-fund 7
         self.w.owner({"kind": "private_payout", "id": "pp1", "amount_ore": 50000})

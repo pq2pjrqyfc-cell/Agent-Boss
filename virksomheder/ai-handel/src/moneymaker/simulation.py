@@ -153,6 +153,8 @@ def run(world, n=120, seed=20261214):
                 payout(r["id"])
                 world.s("logistics", {"kind": "update_tracking", "order_id": r["id"], "status": "shipped"})
             stats["payout_batches"] += 1
+            # simuleret tid: hver batch svarer til 4 dage, så returvinduet (30 dage) udløber for ældre ordrer
+            world.con.execute("UPDATE orders SET created_at = created_at - ?", (4 * 86400,))
         check()
 
     for _ in range(5):  # efterløb: afstem alle usikre bestillinger

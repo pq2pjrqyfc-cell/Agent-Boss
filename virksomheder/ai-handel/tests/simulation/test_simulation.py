@@ -16,7 +16,8 @@ class TestSimulation(unittest.TestCase):
         self.assertGreaterEqual(self.r["orders"], 100)
 
     def test_no_overdraft_ever(self):
-        self.assertGreaterEqual(self.r["min_available_funds_ore"], 0)
+        # Banken går aldrig i minus. Disponible midler kan blive negative, når gebyrer og chargebacks rammer
+        # tilbageholdte kundepenge; så stopper nye indkøb (testet i test_policy), men intet overtræk opstår.
         self.assertGreaterEqual(self.r["min_bank_balance_ore"], 0)
 
     def test_no_duplicates(self):
@@ -67,4 +68,7 @@ class TestRefundCancelsSupplierOrder(unittest.TestCase):
         w.order("o1")
         self.assertEqual(gateway.available_funds(w.con), before)  # endnu ikke udbetalt: ingen penge, ingen gæld
         w.s("system", {"kind": "record_bank_entry", "id": "po", "amount_ore": 19400, "entry_kind": "payout", "ref": "o1"})
-        self.assertEqual(gateway.available_funds(w.con), before + 19400 - 3980 - 796)
+        # i returvinduet holdes hele det refunderbare beløb (19900) tilbage; gebyret (500) er en reel udgift
+        self.assertEqual(gateway.available_funds(w.con), before + 19400 - 19900)
+        w.con.execute("INSERT OR REPLACE INTO settings VALUES ('return_window_s','0')")
+        self.assertEqual(gateway.available_funds(w.con), before + 19400 - 3980)  # efter vinduet: kun moms holdes

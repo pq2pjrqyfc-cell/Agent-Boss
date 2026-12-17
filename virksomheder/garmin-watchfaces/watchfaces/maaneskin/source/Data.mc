@@ -94,6 +94,11 @@ module Data {
             var s = (v as Number).toNumber();
             return (s / 3600).format("%02d") + ":" + ((s % 3600) / 60).format("%02d");
         }
+        if (type == 21 && (v instanceof Number || v instanceof Float)) {
+            // Restitution kommer i minutter → vis hele timer, rundet op.
+            var min = (v as Numeric).toNumber();
+            return ((min + 59) / 60).format("%d") + "t";
+        }
         if (type == 16 && (v instanceof Number || v instanceof Float) && (v as Numeric).toFloat() > 2000.0) {
             // Lufttryk kommer i pascal → vis hPa.
             return ((v as Numeric).toFloat() / 100.0).toNumber().format("%d");

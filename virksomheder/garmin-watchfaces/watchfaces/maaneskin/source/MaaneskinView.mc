@@ -89,7 +89,8 @@ class MaaneskinView extends WatchUi.WatchFace {
 
         // Felter over klokken
         tegnFelt(dc, _data[0], _farver[0], 82, 72);
-        tegnFelt(dc, _data[1], _farver[1], 198, 72);
+        // Felt 2 rykket ind mod midten, så det ikke ligger oven i månen.
+        tegnFelt(dc, _data[1], _farver[1], 160, 72);
 
         // Klokken
         var tid = tidTekst();

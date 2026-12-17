@@ -58,6 +58,10 @@
     <string id="F7FarveTitel">Felt 7 (nederst venstre, kun 8 felter): farve</string>
     <string id="F8DataTitel">Felt 8 (nederst højre, kun 8 felter): data</string>
     <string id="F8FarveTitel">Felt 8 (nederst højre, kun 8 felter): farve</string>
+    <string id="BaggrundTitel">Baggrund</string>
+    <string id="Baggrund0">Automatisk (dag/nat)</string>
+    <string id="Baggrund1">Altid nat</string>
+    <string id="Baggrund2">Altid dag</string>
     <string id="TemaTitel">Farvetema</string>
     <string id="Tema0">Eget (brug farverne nedenfor)</string>
     <string id="Tema1">Is</string>

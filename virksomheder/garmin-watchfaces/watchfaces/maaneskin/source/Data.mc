@@ -166,6 +166,35 @@ module Data {
         return (p - Math.floor(p)).toFloat();
     }
 
+    // Er det lyst nu? Mellem solopgang og solnedgang; uden vejrdata: kl. 7-17.
+    function erDag() as Boolean {
+        var a = solTider();
+        var nu = Time.now().value();
+        if (a != null) {
+            return nu >= (a as Array<Number>)[0] && nu <= (a as Array<Number>)[1];
+        }
+        var h = System.getClockTime().hour;
+        return h >= 7 && h < 17;
+    }
+
+    // Solopgang og solnedgang i dag som [start, slut] i sekunder, eller null.
+    function solTider() as Array<Number>? {
+        if (!(Toybox has :Weather) || !(Weather has :getSunrise)) {
+            return null;
+        }
+        var vejr = Weather.getCurrentConditions();
+        if (vejr == null || vejr.observationLocationPosition == null) {
+            return null;
+        }
+        var nu = Time.now();
+        var op = Weather.getSunrise(vejr.observationLocationPosition as Position.Location, nu);
+        var ned = Weather.getSunset(vejr.observationLocationPosition as Position.Location, nu);
+        if (op == null || ned == null) {
+            return null;
+        }
+        return [(op as Time.Moment).value(), (ned as Time.Moment).value()] as Array<Number>;
+    }
+
     // Hvor langt dagen er nået mellem solopgang og solnedgang (0..1), eller null.
     function dagsAndel() as Float? {
         if (!(Toybox has :Weather) || !(Weather has :getSunrise)) {

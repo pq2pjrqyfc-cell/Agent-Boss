@@ -8,6 +8,13 @@
     <setting propertyKey="@Properties.Bevaegelse" title="@Strings.BevaegelseTitel">
         <settingConfig type="boolean"/>
     </setting>
+    <setting propertyKey="@Properties.Baggrund" title="@Strings.BaggrundTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Baggrund0</listEntry>
+            <listEntry value="1">@Strings.Baggrund1</listEntry>
+            <listEntry value="2">@Strings.Baggrund2</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.Tema" title="@Strings.TemaTitel">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Tema0</listEntry>

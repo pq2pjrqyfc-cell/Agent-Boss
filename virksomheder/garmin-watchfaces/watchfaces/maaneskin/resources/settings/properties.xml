@@ -19,6 +19,7 @@
     <property id="F7Farve" type="number">0</property>
     <property id="F8Data" type="number">15</property>
     <property id="F8Farve" type="number">0</property>
+    <property id="Baggrund" type="number">0</property>
     <property id="Tema" type="number">0</property>
     <property id="Nat" type="boolean">false</property>
     <property id="NatStart" type="number">23</property>

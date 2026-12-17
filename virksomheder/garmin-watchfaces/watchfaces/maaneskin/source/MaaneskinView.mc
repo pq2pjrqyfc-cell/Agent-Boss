@@ -50,6 +50,7 @@ class MaaneskinView extends WatchUi.WatchFace {
                 _farver[j] = t[2 + (j % 2)];
             }
         }
+        _baggrundValg = tal("Baggrund", 0);
         _nat = sand("Nat", false);
         _natStart = tal("NatStart", 23);
         _natSlut = tal("NatSlut", 6);
@@ -63,6 +64,9 @@ class MaaneskinView extends WatchUi.WatchFace {
     ] as Array<Array<Number> >;
 
     private var _nat as Boolean = false;
+    private var _baggrundValg as Number = 0; // 0 automatisk, 1 altid nat, 2 altid dag
+    private var _dag as Boolean = false;
+    private var _visesDag as Boolean? = null;
     private var _natStart as Number = 23;
     private var _natSlut as Number = 6;
 
@@ -100,7 +104,7 @@ class MaaneskinView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
-        _baggrund = WatchUi.loadResource(Rez.Drawables.Baggrund) as BitmapResource;
+        _visesDag = null;
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -109,10 +113,19 @@ class MaaneskinView extends WatchUi.WatchFace {
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
+        // Dag- eller natbillede. Kun ét billede er indlæst ad gangen.
+        _dag = _baggrundValg == 2 || (_baggrundValg == 0 && Data.erDag());
+        if (_visesDag == null || _visesDag != _dag || _baggrund == null) {
+            _baggrund = null;
+            _baggrund = WatchUi.loadResource(_dag ? Rez.Drawables.BaggrundDag : Rez.Drawables.Baggrund) as BitmapResource;
+            _visesDag = _dag;
+        }
         if (_baggrund != null) {
             dc.drawBitmap(0, 0, _baggrund as BitmapResource);
         }
-        tegnMaanefase(dc);
+        if (!_dag) {
+            tegnMaanefase(dc);
+        }
 
         // Natlig strømspar: dæmpet baggrund og kun klokken.
         if (erNat()) {
@@ -370,12 +383,14 @@ class MaaneskinView extends WatchUi.WatchFace {
             return;
         }
 
-        // Stjerner blinker svagt: nogle dæmpes skiftevis.
-        dc.setColor(0x000055, Graphics.COLOR_TRANSPARENT);
-        var n = STJERNER.size() / 2;
-        for (var i = 0; i < n; i++) {
-            if ((f + i * 3) % 8 < 2) {
-                dc.fillRectangle(STJERNER[i * 2] - 1, STJERNER[i * 2 + 1] - 1, 3, 3);
+        // Stjerner blinker svagt (kun om natten): nogle dæmpes skiftevis.
+        if (!_dag) {
+            dc.setColor(0x000055, Graphics.COLOR_TRANSPARENT);
+            var n = STJERNER.size() / 2;
+            for (var i = 0; i < n; i++) {
+                if ((f + i * 3) % 8 < 2) {
+                    dc.fillRectangle(STJERNER[i * 2] - 1, STJERNER[i * 2 + 1] - 1, 3, 3);
+                }
             }
         }
 
@@ -383,12 +398,16 @@ class MaaneskinView extends WatchUi.WatchFace {
         for (var j = 0; j < 7; j++) {
             var x = 100 + ((j * 37 + f * 5) % 125);
             var y = 216 + ((j * 11 + f) % 24);
-            dc.setColor(j % 2 == 0 ? 0xAAFFFF : 0x55AAFF, Graphics.COLOR_TRANSPARENT);
+            if (_dag) {
+                dc.setColor(j % 2 == 0 ? 0xFFFFAA : 0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+            } else {
+                dc.setColor(j % 2 == 0 ? 0xAAFFFF : 0x55AAFF, Graphics.COLOR_TRANSPARENT);
+            }
             dc.drawLine(x, y, x + 4 + (j % 3) * 3, y);
         }
 
-        // Stjerneskud de første ~1,5 sekunder.
-        if (f >= 2 && f <= 12) {
+        // Stjerneskud de første ~1,5 sekunder (kun om natten).
+        if (!_dag && f >= 2 && f <= 12) {
             var t = f - 2;
             var hx = 150 - t * 7;
             var hy = 20 + t * 3;

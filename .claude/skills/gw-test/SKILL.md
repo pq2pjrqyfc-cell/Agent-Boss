@@ -5,7 +5,13 @@ description: "Byg og test et Garmin watch face: GitHub-workflowet garmin-byg, hv
 
 # Byg og test
 
-## Byg
+## Byg (standard: Mads' Windows-pc via Remote Control)
+- Start Remote Control i mappen `C:\Users\Mads\OneDrive\AI-projekter\Agent virksomhed`; repoet ligger i `Agent-Boss\` dér (`git pull` først).
+- SDK: nyeste i `%APPDATA%\Garmin\ConnectIQ\Sdks` (9.3.1 pr. 17-12-2026). Nøgle: `%USERPROFILE%\.connectiq\developer_key.der` (del den aldrig).
+- Byg: `monkeyc.bat -d fenix8solar51mm -f monkey.jungle -o bin\<navn>.prg -y <nøgle> -w`.
+- Simulator: start `simulator.exe`, kør `monkeydo bin\<navn>.prg fenix8solar51mm`, vent ~15 s, tag skærmbillede af vinduet (PowerShell + System.Drawing) til `bin\<navn>-sim.png`. Upload billedet til tråden, så Mads kan se det.
+
+## Byg i GitHub Actions (virker ikke pt.)
 - Workflow: `.github/workflows/garmin-byg.yml`. Kører ved push til `virksomheder/garmin-watchfaces/**` eller manuelt.
 - Det oversætter skabelonen og alle `watchfaces/*/` til hvert ur i manifestet og gemmer .prg + logs som artifact "garmin-watchfaces" (30 dage). Oversigt i jobbets Summary.
 - Mangler hemmelighederne, springes byggeriet over med en advarsel → status `venter`, henvis til `blokeringer.md`.

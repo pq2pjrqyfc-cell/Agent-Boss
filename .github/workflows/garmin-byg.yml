@@ -1,6 +1,7 @@
 # Garmin Watch Faces: oversætter alle watch faces (og skabelonen) med Connect IQ SDK.
 # Kræver hemmelighederne GARMIN_USERNAME, GARMIN_PASSWORD og CIQ_AGREEMENT_HASH (se virksomheder/garmin-watchfaces/blokeringer.md).
 # Uden dem springes byggeriet over med en advarsel (ingen fejl).
+# Kun manuel kørsel: Garmin-login stoppes af captcha i GitHub (15-12-2026). Standard er byg på Mads' pc.
 name: garmin-byg
 
 on:
@@ -11,10 +12,6 @@ on:
         type: choice
         options: [byg, vis-aftale]
         default: byg
-  push:
-    paths:
-      - "virksomheder/garmin-watchfaces/**"
-      - ".github/workflows/garmin-byg.yml"
 
 permissions:
   contents: read

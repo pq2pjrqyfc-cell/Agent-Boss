@@ -1,0 +1,11 @@
+Produkt                         Pris  Indkøb  Fragt   DB kr   DG %  Dom
+T-shirt (Bella+Canvas 3001)      199   93.81  34.67   18.79   11.8  AFVIST: for lav margin
+T-shirt (Bella+Canvas 3001)      249   93.81  34.67   55.80   28.0  AFVIST: for lav margin
+Krus 11 oz                       149   41.34  37.45   31.48   26.4  AFVIST: for lav margin
+Krus 11 oz                       179   41.34  37.45   53.68   37.5  OK
+Plakat lille                     169   38.21  40.23   46.63   34.5  AFVIST: for lav margin
+Plakat lille                     199   38.21  40.23   68.83   43.2  OK
+Mobilcover                       199   76.09  34.67   36.51   22.9  AFVIST: for lav margin
+Mobilcover                       229   76.09  34.67   58.72   32.0  AFVIST: for lav margin
+Hættetrøje                       349  152.87  50.65   54.77   19.6  AFVIST: indkøb over 100 kr., for lav margin
+Hættetrøje                       449  152.87  50.65  128.78   35.9  AFVIST: indkøb over 100 kr.

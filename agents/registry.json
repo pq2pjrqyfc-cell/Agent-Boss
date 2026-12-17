@@ -28,6 +28,13 @@
       "navn": "Jobsøgning",
       "beskrivelse": "Ansøgninger og joblog",
       "raekkefoelge": 4
+    },
+    {
+      "id": "ai-handel",
+      "navn": "AI-handel (Money Maker)",
+      "beskrivelse": "AI-drevet handelsvirksomhed under udvikling – ingen livehandel",
+      "raekkefoelge": 5,
+      "mappe": "virksomheder/ai-handel"
     }
   ],
   "agenter": [
@@ -153,6 +160,261 @@
       ],
       "triggerId": null,
       "jobbeskrivelse": "agents/jobbeskrivelser/job-jobkontrol.md"
+    },
+    {
+      "id": "ah-udvikling",
+      "navn": "Udviklingsagent (AI Business Development)",
+      "virksomhed": "ai-handel",
+      "type": "Claude Code-tråd i projektet",
+      "model": "auto",
+      "plan": "Når Agent Boss/Mads giver opgaven (ingen 24/7)",
+      "skills": [
+        "ponytail",
+        "tdd",
+        "mp-code-review",
+        "diagnosing-bugs"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "agents/jobbeskrivelser/ah-udvikling.md",
+      "modelBegrundelse": "Opus til arkitektur, sikkerhed og QA-domme; Sonnet til research og rutinekode"
+    },
+    {
+      "id": "ah-boss",
+      "navn": "Money Maker-driftsboss",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "orchestration"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/orchestration/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-market-research",
+      "navn": "Market Research",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "market-evidence"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/market-evidence/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-product-research",
+      "navn": "Product Research",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "product-discovery"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/product-discovery/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-supplier-management",
+      "navn": "Supplier Management",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "supplier-due-diligence"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/supplier-due-diligence/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-pricing",
+      "navn": "Pricing",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "margin-engine"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/margin-engine/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-sales-management",
+      "navn": "Sales Management",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "channel-catalog"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/channel-catalog/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-order-management",
+      "navn": "Order Management",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "order-saga"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/order-saga/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-logistics",
+      "navn": "Logistics",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "shipment-tracking"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/shipment-tracking/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-finance",
+      "navn": "Finance",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "ledger-reconciliation"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/ledger-reconciliation/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-marketing",
+      "navn": "Marketing",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "organic-growth"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/organic-growth/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-content-creation",
+      "navn": "Content Creation",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "verified-content"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/verified-content/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-customer-service",
+      "navn": "Customer Service",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "support-resolution"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/support-resolution/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-legal-compliance",
+      "navn": "Legal & Compliance",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "legal-evidence"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/legal-evidence/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-quality-assurance",
+      "navn": "Quality Assurance",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "independent-review"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/independent-review/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-it-development",
+      "navn": "IT & Development",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "safe-release"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/safe-release/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-growth-expansion",
+      "navn": "Growth & Expansion",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "På besked fra dashboardet; faste kørsler kun for produktresearch, jura og QA",
+      "skills": [
+        "capital-gated-growth"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/capital-gated-growth/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
+    },
+    {
+      "id": "ah-design-kontrol",
+      "navn": "Design-kontrol",
+      "virksomhed": "ai-handel",
+      "type": "driftsrolle – kører selv i sandkasse, leder: ah-udvikling",
+      "model": "auto",
+      "plan": "Kører når et kundedesign er holdt tilbage (ingen faste tider endnu)",
+      "skills": [
+        "design-kontrol"
+      ],
+      "triggerId": null,
+      "jobbeskrivelse": "virksomheder/ai-handel/skills/design-kontrol/SKILL.md",
+      "koerselsregler": "virksomheder/ai-handel/ROLLE-KOERSEL.md"
     }
   ]
 }

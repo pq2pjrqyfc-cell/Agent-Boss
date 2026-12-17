@@ -1,0 +1,22 @@
+<properties>
+    <property id="Layout" type="number">6</property>
+    <property id="KlokkeFarve" type="number">0</property>
+    <property id="NotifFarve" type="number">0</property>
+    <property id="Bevaegelse" type="boolean">true</property>
+    <property id="F1Data" type="number">6</property>
+    <property id="F1Farve" type="number">0</property>
+    <property id="F2Data" type="number">8</property>
+    <property id="F2Farve" type="number">0</property>
+    <property id="F3Data" type="number">18</property>
+    <property id="F3Farve" type="number">0</property>
+    <property id="F4Data" type="number">2</property>
+    <property id="F4Farve" type="number">0</property>
+    <property id="F5Data" type="number">1</property>
+    <property id="F5Farve" type="number">0</property>
+    <property id="F6Data" type="number">23</property>
+    <property id="F6Farve" type="number">0</property>
+    <property id="F7Data" type="number">13</property>
+    <property id="F7Farve" type="number">0</property>
+    <property id="F8Data" type="number">15</property>
+    <property id="F8Farve" type="number">0</property>
+</properties>

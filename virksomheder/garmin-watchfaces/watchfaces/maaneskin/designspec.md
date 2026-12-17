@@ -1,5 +1,5 @@
-# Designspec: Bjergnat (arbejdsnavn)
-Dato: 17-12-2026   Grill-me afsluttet: nej (i gang)   Godkendt af Mads: nej
+# Designspec: Måneskin
+Dato: 17-12-2026   Grill-me afsluttet: ja (17-12-2026 kl. 14:14)   Godkendt af Mads: plan ja; simulator-billede afventer
 
 ## 1. Formål og stemning
 - Hverdag + friluftsliv. Mange data, men stylet.
@@ -19,17 +19,17 @@ Dato: 17-12-2026   Grill-me afsluttet: nej (i gang)   Godkendt af Mads: nej
 ## 5. Farver og skrift
 - Standard: hvid alle steder (klokke, felter, buer, notifikationsikon).
 - Farvelister i indstillinger: Hvid, Lysegrå, Orange, Gul, Grøn, Lyseblå, Blå, Rød, Pink (endelig liste fastlægges i kode).
-- Baggrund: `kilde/baggrund_280.png` (fra Mads' ChatGPT-billede, nedskaleret nearest-neighbor, 64-farvepalet, uden for cirklen sort).
+- Baggrund: "Måneskin over alpesøen" (Mads' ChatGPT-billede), Floyd-Steinberg til 64 farver, malet stjerneskud fjernet → `resources/drawables/baggrund.png`. Første udkast: `kilde/baggrund_280.png`.
 
 ## 6. Bevægelse
 - Kun i high-power (~10 s ved armløft/lys). Indstilling "Bevægelig baggrund" Til/Fra.
-- Hvad der bevæger sig: ikke besluttet (spm. 8).
+- Stjerner blinker svagt, skyer driver, søen glitrer, stjerneskud flyver. Sekunder vises kun mens uret er vågent.
 
 ## 7. Indstillinger (Garmin Connect)
 - Layout 6/8, Data pr. felt, Farve pr. felt, Klokkefarve, Notifikationsfarve, Bevægelig baggrund.
 
-## 8. Ude af scope
-- (ikke besluttet)
+## 8. Ude af scope (v1)
+- Andre ure, tryk på skærmen, analog klokke, udgivelse i butikken.
 
 ## 9. Accepttest
 - [ ] Bygger til fenix8solar51mm uden fejl

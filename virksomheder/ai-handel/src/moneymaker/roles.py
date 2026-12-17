@@ -37,7 +37,11 @@ ACTIONS = {
     "update_tracking":       ({"logistics", SYSTEM}, False, False, "Leveringsstatus"),
     "reply_customer":        ({"customer_service"}, False, False, "Svar kunde"),
     "refund_customer":       ({"customer_service", "finance"}, False, False, "Refundering (kundebeskyttelse, også under nødstop)"),
-    "publish_listing":       ({"sales_management"}, False, True, "Publicér tilbud på kanal"),
+    "publish_listing":       ({"sales_management"}, False, True, "Publicér tilbud på kanal (tekst og pris tjekkes af compliance)"),
+    "publish_marketing":     ({"marketing", "content_creation"}, False, True, "Markedsføringstekst (tjekkes af compliance; kun sandkasse før gates)"),
+    "record_customer_design": ({SYSTEM}, False, False, "Upload-tjek af kundens eget design (rettigheder, varemærker, indholdstjek)"),
+    "mark_design_purged":    ({SYSTEM}, False, False, "Sletjob: markér kundens billede som slettet (30 dage efter levering)"),
+    "set_design_complaint_hold": ({"customer_service"}, False, False, "Gem kundens billede, mens en reklamation er åben"),
     "record_bank_entry":     ({SYSTEM}, False, False, "Bankpost fra signeret bankfeed (fortegn håndhæves pr. type)"),
     "reconcile_owner_capital": ({SYSTEM}, False, False, "Bankfeed bekræfter ejerens indbetaling"),
     "record_api_spend":      ({"it_development", RUNTIME_BOSS}, False, False, "Registrér AI/API-forbrug"),
@@ -50,6 +54,7 @@ ACTIONS = {
     "new_agreement":         ({OWNER}, True, True, "Ny aftale/vilkår"),
     "paid_subscription":     ({OWNER}, True, True, "Nyt betalt abonnement (ikke webshop)"),
     "private_payout":        ({OWNER}, True, True, "Privat udbetaling"),
+    "release_held_design":   ({OWNER}, True, False, "Frigiv et tilbageholdt kundedesign efter menneskelig kontrol"),
 }
 
 # Altid forbudt, uanset hvem der spørger, også ejeren via chat (D06, P04, P09, P11).

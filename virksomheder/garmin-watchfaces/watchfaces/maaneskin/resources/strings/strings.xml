@@ -58,4 +58,12 @@
     <string id="F7FarveTitel">Felt 7 (nederst venstre, kun 8 felter): farve</string>
     <string id="F8DataTitel">Felt 8 (nederst højre, kun 8 felter): data</string>
     <string id="F8FarveTitel">Felt 8 (nederst højre, kun 8 felter): farve</string>
+    <string id="TemaTitel">Farvetema</string>
+    <string id="Tema0">Eget (brug farverne nedenfor)</string>
+    <string id="Tema1">Is</string>
+    <string id="Tema2">Solnedgang</string>
+    <string id="Tema3">Nordlys</string>
+    <string id="NatTitel">Natlig strømspar</string>
+    <string id="NatStartTitel">Natlig strømspar: starttime (0-23)</string>
+    <string id="NatSlutTitel">Natlig strømspar: sluttime (0-23)</string>
 </strings>

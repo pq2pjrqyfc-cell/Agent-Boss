@@ -40,6 +40,41 @@ class MaaneskinView extends WatchUi.WatchFace {
             _data[i] = tal("F" + (i + 1) + "Data", _data[i]);
             _farver[i] = Data.farve(tal("F" + (i + 1) + "Farve", 0));
         }
+        // Farvetema overskriver de enkelte farver (0 = Eget).
+        var tema = tal("Tema", 0);
+        if (tema >= 1 && tema <= 3) {
+            var t = TEMAER[tema - 1] as Array<Number>;
+            _klokkeFarve = t[0];
+            _notifFarve = t[1];
+            for (var j = 0; j < 8; j++) {
+                _farver[j] = t[2 + (j % 2)];
+            }
+        }
+        _nat = sand("Nat", false);
+        _natStart = tal("NatStart", 23);
+        _natSlut = tal("NatSlut", 6);
+    }
+
+    // Tema: klokke, notifikation, felt A, felt B.
+    const TEMAER = [
+        [0xFFFFFF, 0x00FFFF, 0xAAFFFF, 0x55AAFF],
+        [0xFFAA00, 0xFF55AA, 0xFFFF55, 0xFF5500],
+        [0x55FFAA, 0x55FFFF, 0x00FF55, 0xAA55FF]
+    ] as Array<Array<Number> >;
+
+    private var _nat as Boolean = false;
+    private var _natStart as Number = 23;
+    private var _natSlut as Number = 6;
+
+    private function erNat() as Boolean {
+        if (!_nat) {
+            return false;
+        }
+        var h = System.getClockTime().hour;
+        if (_natStart <= _natSlut) {
+            return h >= _natStart && h < _natSlut;
+        }
+        return h >= _natStart || h < _natSlut;
     }
 
     private function tal(noegle as String, standard as Number) as Number {
@@ -77,8 +112,20 @@ class MaaneskinView extends WatchUi.WatchFace {
         if (_baggrund != null) {
             dc.drawBitmap(0, 0, _baggrund as BitmapResource);
         }
+        tegnMaanefase(dc);
+
+        // Natlig strømspar: dæmpet baggrund og kun klokken.
+        if (erNat()) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            for (var y = 0; y < w; y += 2) {
+                dc.drawLine(0, y, w, y);
+            }
+            tekstMedKant(dc, cx, 128, Graphics.FONT_NUMBER_HOT, tidTekst(), _klokkeFarve);
+            return;
+        }
 
         tegnBevaegelse(dc);
+        tegnSol(dc);
 
         // Buer i siderne (felt 5 og 6)
         tegnBue(dc, _data[4], _farver[4], true);
@@ -86,6 +133,7 @@ class MaaneskinView extends WatchUi.WatchFace {
 
         // Notifikationer øverst
         tegnNotifikation(dc, cx, 22);
+        tegnStatusikoner(dc, cx, 22);
 
         // Felter over klokken
         tegnFelt(dc, _data[0], _farver[0], 82, 72);
@@ -111,6 +159,106 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
     }
 
+    // ---------- Månefase, sol og ikoner ----------
+
+    // Mørk skygge over den malede måne (center 192,58, radius 18) ud fra dagens månefase.
+    private function tegnMaanefase(dc as Dc) as Void {
+        var p = Data.maanefase();
+        if (p > 0.47 && p < 0.53) {
+            return; // fuldmåne: ingen skygge
+        }
+        var mx = 192;
+        var my = 58;
+        var r = 18;
+        var c = Math.cos(2 * Math.PI * p);
+        dc.setColor(0x000055, Graphics.COLOR_TRANSPARENT);
+        for (var dy = -r; dy <= r; dy++) {
+            var hw = Math.sqrt(r * r - dy * dy);
+            var fra;
+            var til;
+            if (p < 0.5) {
+                fra = -hw;
+                til = hw * c;
+            } else {
+                fra = -hw * c;
+                til = hw;
+            }
+            if (til > fra) {
+                dc.drawLine(mx + fra.toNumber(), my + dy, mx + til.toNumber() + 1, my + dy);
+            }
+        }
+    }
+
+    // Lille sol langs den nederste kant: venstre = solopgang, højre = solnedgang.
+    private function tegnSol(dc as Dc) as Void {
+        var andel = Data.dagsAndel();
+        if (andel == null) {
+            return;
+        }
+        var cx = dc.getWidth() / 2;
+        var r = cx - 12;
+        var vinkel = Math.toRadians(210 + 120 * (andel as Float));
+        var x = cx + (r * Math.cos(vinkel)).toNumber();
+        var y = cx - (r * Math.sin(vinkel)).toNumber();
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, 6);
+        dc.setColor(0xFFFF00, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, 4);
+    }
+
+    // Små vejrikoner: 0 sol, 1 sky, 2 regn, 3 sne.
+    private function tegnVejrikon(dc as Dc, x as Number, y as Number, farve as Number) as Void {
+        var ikon = Data.vejrikon();
+        if (ikon == null) {
+            return;
+        }
+        if (ikon == 0) {
+            dc.setColor(0xFFFF00, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y, 4);
+            return;
+        }
+        dc.setColor(farve, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x - 6, y - 3, 12, 6, 3);
+        dc.fillCircle(x - 1, y - 3, 3);
+        if (ikon == 2) {
+            dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(x - 4, y + 5, x - 5, y + 8);
+            dc.drawLine(x, y + 5, x - 1, y + 8);
+            dc.drawLine(x + 4, y + 5, x + 3, y + 8);
+        } else if (ikon == 3) {
+            dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(x - 4, y + 5, 2, 2);
+            dc.fillRectangle(x, y + 7, 2, 2);
+            dc.fillRectangle(x + 4, y + 5, 2, 2);
+        }
+    }
+
+    // Telefon forbundet og Forstyr ikke, på hver side af notifikationen.
+    private function tegnStatusikoner(dc as Dc, cx as Number, y as Number) as Void {
+        var s = System.getDeviceSettings();
+        dc.setColor(_notifFarve, Graphics.COLOR_TRANSPARENT);
+        if (s.phoneConnected) {
+            var px = cx - 40;
+            dc.drawRoundedRectangle(px - 3, y - 6, 7, 12, 2);
+            dc.drawLine(px - 1, y + 3, px + 2, y + 3);
+        }
+        if (s has :doNotDisturb && s.doNotDisturb) {
+            var mx = cx + 40;
+            dc.drawCircle(mx, y, 5);
+            dc.drawLine(mx - 3, y, mx + 4, y);
+        }
+    }
+
+    // Lille trekant: op når trykket stiger, ned når det falder.
+    private function tegnPil(dc as Dc, x as Number, y as Number, retning as Number, farve as Number) as Void {
+        if (retning == 0) {
+            return;
+        }
+        dc.setColor(farve, Graphics.COLOR_TRANSPARENT);
+        var d = retning > 0 ? -4 : 4;
+        dc.fillPolygon([[x - 4, y - d], [x + 4, y - d], [x, y + d]]);
+    }
+
     // ---------- Tegning ----------
 
     private function tekstMedKant(dc as Dc, x as Number, y as Number, font as Graphics.FontType, tekst as String, farve as Number) as Void {
@@ -128,11 +276,18 @@ class MaaneskinView extends WatchUi.WatchFace {
         if (type == 0) {
             return;
         }
+        farve = Data.signalFarve(type, farve);
         var et = Data.etiket(type);
         var vaerdi = Data.tekst(type);
+        if (type == 8) {
+            tegnVejrikon(dc, x - 26, y + 6, farve);
+        }
         if (et.length() > 0) {
             tekstMedKant(dc, x, y - 11, Graphics.FONT_XTINY, et, farve);
             tekstMedKant(dc, x, y + 7, Graphics.FONT_TINY, vaerdi, farve);
+            if (type == 16) {
+                tegnPil(dc, x + dc.getTextWidthInPixels(vaerdi, Graphics.FONT_TINY) / 2 + 7, y + 7, Data.trykPil(), farve);
+            }
         } else {
             tekstMedKant(dc, x, y, Graphics.FONT_TINY, vaerdi, farve);
         }
@@ -143,6 +298,7 @@ class MaaneskinView extends WatchUi.WatchFace {
         if (type == 0) {
             return;
         }
+        farve = Data.signalFarve(type, farve);
         var cx = dc.getWidth() / 2;
         var cy = dc.getHeight() / 2;
         var r = cx - 6;
@@ -271,7 +427,7 @@ class MaaneskinView extends WatchUi.WatchFace {
     function onExitSleep() as Void {
         _vaagen = true;
         _frame = 0;
-        if (_bevaegelse && _timer == null) {
+        if (_bevaegelse && !erNat() && _timer == null) {
             _timer = new Timer.Timer();
             (_timer as Timer.Timer).start(method(:onTimer), 120, true);
         }

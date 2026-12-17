@@ -3,6 +3,9 @@ import Toybox.ActivityMonitor;
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
+import Toybox.Position;
+import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -140,6 +143,95 @@ module Data {
             }
         }
         return null;
+    }
+
+    // Advarselsfarver: batteri under 15 % altid rødt, skridtmål nået altid grønt.
+    function signalFarve(type as Number, farve as Number) as Number {
+        if (type == 1 && System.getSystemStats().battery < 15.0) {
+            return 0xFF0000;
+        }
+        if (type == 2) {
+            var p = procent(2);
+            if (p != null && (p as Number) >= 100) {
+                return 0x00FF00;
+            }
+        }
+        return farve;
+    }
+
+    // Månefase 0..1 (0 = nymåne, 0,5 = fuldmåne). Kendt nymåne: 6-1-2000 18:14 UTC.
+    function maanefase() as Float {
+        var dage = (Time.now().value() - 947182440) / 86400.0;
+        var p = dage / 29.530589;
+        return (p - Math.floor(p)).toFloat();
+    }
+
+    // Hvor langt dagen er nået mellem solopgang og solnedgang (0..1), eller null.
+    function dagsAndel() as Float? {
+        if (!(Toybox has :Weather) || !(Weather has :getSunrise)) {
+            return null;
+        }
+        var vejr = Weather.getCurrentConditions();
+        if (vejr == null || vejr.observationLocationPosition == null) {
+            return null;
+        }
+        var nu = Time.now();
+        var op = Weather.getSunrise(vejr.observationLocationPosition as Position.Location, nu);
+        var ned = Weather.getSunset(vejr.observationLocationPosition as Position.Location, nu);
+        if (op == null || ned == null) {
+            return null;
+        }
+        var start = (op as Time.Moment).value();
+        var slut = (ned as Time.Moment).value();
+        if (slut <= start || nu.value() < start || nu.value() > slut) {
+            return null;
+        }
+        return (nu.value() - start).toFloat() / (slut - start);
+    }
+
+    // Vejrikon: 0 sol, 1 sky, 2 regn, 3 sne, eller null.
+    function vejrikon() as Number? {
+        var vejr = Weather.getCurrentConditions();
+        if (vejr == null || vejr.condition == null) {
+            return null;
+        }
+        var c = vejr.condition as Number;
+        if (c == 0 || c == 22 || c == 23 || c == 40) {
+            return 0;
+        }
+        if (c == 4 || c == 7 || c == 16 || c == 17 || c == 18 || c == 19 || c == 21 || (c >= 43 && c <= 51)) {
+            return 3;
+        }
+        if (c == 3 || c == 6 || c == 10 || c == 11 || c == 12 || c == 13 || c == 14 || c == 15 || (c >= 24 && c <= 28) || c == 31) {
+            return 2;
+        }
+        return 1;
+    }
+
+    // Lufttrykkets retning de sidste 3 timer: 1 stiger, -1 falder (mere end 1 hPa), 0 ellers.
+    function trykPil() as Number {
+        if (!(Toybox has :SensorHistory) || !(SensorHistory has :getPressureHistory)) {
+            return 0;
+        }
+        var it = SensorHistory.getPressureHistory({:period => new Time.Duration(3 * 3600), :order => SensorHistory.ORDER_NEWEST_FIRST});
+        var nyeste = it.next();
+        var aeldste = nyeste;
+        var s = it.next();
+        while (s != null) {
+            aeldste = s;
+            s = it.next();
+        }
+        if (nyeste == null || aeldste == null || nyeste.data == null || aeldste.data == null) {
+            return 0;
+        }
+        var forskel = (nyeste.data as Numeric).toFloat() - (aeldste.data as Numeric).toFloat();
+        if (forskel > 100.0) {
+            return 1;
+        }
+        if (forskel < -100.0) {
+            return -1;
+        }
+        return 0;
     }
 
     function komplikation(type as Number) as Object? {

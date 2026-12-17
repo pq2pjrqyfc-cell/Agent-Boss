@@ -8,6 +8,23 @@
     <setting propertyKey="@Properties.Bevaegelse" title="@Strings.BevaegelseTitel">
         <settingConfig type="boolean"/>
     </setting>
+    <setting propertyKey="@Properties.Tema" title="@Strings.TemaTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Tema0</listEntry>
+            <listEntry value="1">@Strings.Tema1</listEntry>
+            <listEntry value="2">@Strings.Tema2</listEntry>
+            <listEntry value="3">@Strings.Tema3</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Nat" title="@Strings.NatTitel">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.NatStart" title="@Strings.NatStartTitel">
+        <settingConfig type="numeric" min="0" max="23"/>
+    </setting>
+    <setting propertyKey="@Properties.NatSlut" title="@Strings.NatSlutTitel">
+        <settingConfig type="numeric" min="0" max="23"/>
+    </setting>
     <setting propertyKey="@Properties.KlokkeFarve" title="@Strings.KlokkeFarveTitel">
         <settingConfig type="list">
             <listEntry value="0">@Strings.C0</listEntry>

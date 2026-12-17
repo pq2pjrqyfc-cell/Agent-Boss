@@ -9,10 +9,19 @@ import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
+import Toybox.UserProfile;
 import Toybox.Weather;
 
 // Alt om datafelter samlet ét sted. Datatype = Complications.Type-nummer (0 = tomt).
+// Egne typer: 100 højdekurve, 101 tid til solnedgang, 102 kompas, 103 ugenummer, 104 dato + uge, 105 måned + dag.
 module Data {
+
+    // Sprog på urskiven: 0 dansk, 1 engelsk.
+    var sprog as Number = 0;
+
+    function ugeOrd() as String {
+        return sprog == 1 ? "WEEK" : "UGE";
+    }
 
     const FARVER = [0xFFFFFF, 0xAAAAAA, 0xFF5500, 0xFFFF00, 0x00FF00, 0x55AAFF, 0x0055FF, 0xFF0000, 0xFF55AA, 0x00FFFF] as Array<Number>;
 
@@ -25,6 +34,12 @@ module Data {
 
     // Kort dansk etiket, der står foran værdien.
     function etiket(type as Number) as String {
+        if (type == 104) {
+            return ugeOrd() + " " + ugeNu().format("%d");
+        }
+        if (sprog == 1) {
+            return etiketEngelsk(type);
+        }
         switch (type) {
             case 1: return "BAT";
             case 2: return "SKR";
@@ -49,6 +64,43 @@ module Data {
             case 38: return "TMP";
             case 39: return "H/L";
             case 42: return "SØVN";
+            case 100: return "HØJDE";
+            case 101: return "SOL NED";
+            case 102: return "KURS";
+            case 103: return "UGE";
+            default: return "";
+        }
+    }
+
+    function etiketEngelsk(type as Number) as String {
+        switch (type) {
+            case 1: return "BAT";
+            case 2: return "STEPS";
+            case 3: return "KCAL";
+            case 4: return "FLOORS";
+            case 5: return "INT";
+            case 13: return "RISE";
+            case 14: return "SET";
+            case 15: return "ALT";
+            case 16: return "BARO";
+            case 17: return "NOTIF";
+            case 18: return "HR";
+            case 19: return "RUN";
+            case 20: return "BIKE";
+            case 21: return "RECOV";
+            case 22: return "STRESS";
+            case 23: return "BB";
+            case 24: return "VO2";
+            case 35: return "SPO2";
+            case 36: return "RESP";
+            case 37: return "SOLAR";
+            case 38: return "TEMP";
+            case 39: return "H/L";
+            case 42: return "SLEEP";
+            case 100: return "ALT";
+            case 101: return "SUNSET";
+            case 102: return "HDG";
+            case 103: return "WEEK";
             default: return "";
         }
     }
@@ -58,10 +110,35 @@ module Data {
         if (type == 0) {
             return "";
         }
-        if (type == 6) {
+        if (type == 6 || type == 104 || type == 105) {
             var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-            var dage = ["SØN", "MAN", "TIR", "ONS", "TOR", "FRE", "LØR"] as Array<String>;
-            return dage[(info.day_of_week as Number) - 1] + " " + (info.day as Number).format("%d");
+            var dag = (info.day as Number).format("%d");
+            if (type == 105) {
+                return (sprog == 1 ? MONTHS : MAANEDER)[(info.month as Number) - 1] + " " + dag;
+            }
+            return (sprog == 1 ? DAYS : DAGE)[(info.day_of_week as Number) - 1] + " " + dag;
+        }
+        if (type == 103) {
+            return ugeNu().format("%d");
+        }
+        if (type == 100) {
+            return ""; // tegnes som kurve
+        }
+        if (type == 101) {
+            var m = minTilSolnedgang();
+            if (m == null) {
+                return "--";
+            }
+            return ((m as Number) / 60).format("%d") + (sprog == 1 ? "h" : "t") + ((m as Number) % 60).format("%02d");
+        }
+        if (type == 102) {
+            var a = Activity.getActivityInfo();
+            if (a == null || a.currentHeading == null) {
+                return "--";
+            }
+            var grader = Math.toDegrees(a.currentHeading as Float).toNumber();
+            grader = (grader + 360) % 360;
+            return (sprog == 1 ? DIRECTIONS : RETNINGER)[((grader + 22) % 360) / 45] + " " + grader.format("%d") + "°";
         }
         if (type == 8) {
             var vejr = Weather.getCurrentConditions();
@@ -100,7 +177,7 @@ module Data {
         if (type == 21 && (v instanceof Number || v instanceof Float)) {
             // Restitution kommer i minutter → vis hele timer, rundet op.
             var min = (v as Numeric).toNumber();
-            return ((min + 59) / 60).format("%d") + "t";
+            return ((min + 59) / 60).format("%d") + (sprog == 1 ? "h" : "t");
         }
         if (type == 16 && (v instanceof Number || v instanceof Float) && (v as Numeric).toFloat() > 2000.0) {
             // Lufttryk kommer i pascal → vis hPa.
@@ -120,6 +197,144 @@ module Data {
             return (v as Number).toNumber().format("%d");
         }
         return "--";
+    }
+
+    const DAGE = ["SØN", "MAN", "TIR", "ONS", "TOR", "FRE", "LØR"] as Array<String>;
+    const MAANEDER = ["JAN", "FEB", "MAR", "APR", "MAJ", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEC"] as Array<String>;
+    const RETNINGER = ["N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"] as Array<String>;
+    const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
+    const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as Array<String>;
+    const DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as Array<String>;
+
+    // ---------- Ugenummer (ISO 8601) ----------
+    // Mandag er første ugedag; uge 1 er ugen med årets første torsdag.
+
+    function ugeNu() as Number {
+        var i = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        return isoUge(i.year as Number, i.month as Number, i.day as Number);
+    }
+
+    function erSkudaar(aar as Number) as Boolean {
+        return (aar % 4 == 0 && aar % 100 != 0) || aar % 400 == 0;
+    }
+
+    // Ugedag 1 = mandag ... 7 = søndag (Sakamotos metode).
+    function isoUgedag(aar as Number, md as Number, dag as Number) as Number {
+        var t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4] as Array<Number>;
+        var a = md < 3 ? aar - 1 : aar;
+        var d = (a + a / 4 - a / 100 + a / 400 + t[md - 1] + dag) % 7; // 0 = søndag
+        return d == 0 ? 7 : d;
+    }
+
+    function dagIAaret(aar as Number, md as Number, dag as Number) as Number {
+        var foer = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] as Array<Number>;
+        var n = foer[md - 1] + dag;
+        if (md > 2 && erSkudaar(aar)) {
+            n += 1;
+        }
+        return n;
+    }
+
+    function ugerIAaret(aar as Number) as Number {
+        var jan1 = isoUgedag(aar, 1, 1);
+        return (jan1 == 4 || (jan1 == 3 && erSkudaar(aar))) ? 53 : 52;
+    }
+
+    function isoUge(aar as Number, md as Number, dag as Number) as Number {
+        var uge = (dagIAaret(aar, md, dag) - isoUgedag(aar, md, dag) + 10) / 7;
+        if (uge < 1) {
+            return ugerIAaret(aar - 1);
+        }
+        if (uge > ugerIAaret(aar)) {
+            return 1;
+        }
+        return uge;
+    }
+
+    // Selvtest af kendte grænsedatoer. Returnerer antal fejl (0 = alt rigtigt).
+    function testUger() as Number {
+        var cases = [
+            [2025, 12, 29, 1], [2026, 1, 1, 1], [2026, 12, 17, 51], [2026, 12, 31, 53],
+            [2027, 1, 1, 53], [2027, 1, 3, 53], [2027, 1, 4, 1], [2020, 12, 31, 53],
+            [2021, 1, 3, 53], [2024, 12, 30, 1], [2023, 1, 1, 52], [2023, 1, 2, 1]
+        ] as Array<Array<Number> >;
+        var fejl = 0;
+        for (var i = 0; i < cases.size(); i++) {
+            var c = cases[i];
+            if (isoUge(c[0], c[1], c[2]) != c[3]) {
+                fejl++;
+            }
+        }
+        return fejl;
+    }
+
+    // ---------- Sol, højde, puls, tryk ----------
+
+    // Minutter til solnedgang (kun i dagtimerne), eller null.
+    function minTilSolnedgang() as Number? {
+        var a = solTider();
+        if (a == null) {
+            return null;
+        }
+        var rest = (a as Array<Number>)[1] - Time.now().value();
+        if (rest < 0 || Time.now().value() < (a as Array<Number>)[0]) {
+            return null;
+        }
+        return rest / 60;
+    }
+
+    // Højde de sidste 4 timer, ældste først, højst 40 punkter.
+    function hoejdekurve() as Array<Float>? {
+        if (!(Toybox has :SensorHistory) || !(SensorHistory has :getElevationHistory)) {
+            return null;
+        }
+        var it = SensorHistory.getElevationHistory({:period => new Time.Duration(4 * 3600), :order => SensorHistory.ORDER_OLDEST_FIRST});
+        var alle = [] as Array<Float>;
+        var s = it.next();
+        while (s != null) {
+            if (s.data != null) {
+                alle.add((s.data as Numeric).toFloat());
+            }
+            s = it.next();
+        }
+        if (alle.size() < 2) {
+            return null;
+        }
+        var trin = (alle.size() + 39) / 40;
+        var ud = [] as Array<Float>;
+        for (var i = 0; i < alle.size(); i += trin) {
+            ud.add(alle[i]);
+        }
+        return ud;
+    }
+
+    // Farve efter pulszone, eller den givne farve hvis zoner/puls mangler.
+    function pulsFarve(farve as Number) as Number {
+        var act = Activity.getActivityInfo();
+        if (act == null || act.currentHeartRate == null) {
+            return farve;
+        }
+        var z = UserProfile.getHeartRateZones(UserProfile.getCurrentSport());
+        if (z == null || z.size() < 6) {
+            return farve;
+        }
+        var hr = act.currentHeartRate as Number;
+        if (hr < z[0]) {
+            return farve;
+        }
+        if (hr < z[1]) {
+            return 0x55AAFF;
+        }
+        if (hr < z[2]) {
+            return 0x00FF00;
+        }
+        if (hr < z[3]) {
+            return 0xFFFF00;
+        }
+        if (hr < z[4]) {
+            return 0xFF5500;
+        }
+        return 0xFF0000;
     }
 
     // Procent (0-100) til buerne, eller null hvis typen ikke er en procent.
@@ -149,6 +364,12 @@ module Data {
     function signalFarve(type as Number, farve as Number) as Number {
         if (type == 1 && System.getSystemStats().battery < 15.0) {
             return 0xFF0000;
+        }
+        if (type == 14 || type == 101) {
+            var m = minTilSolnedgang();
+            if (m != null && (m as Number) < 60) {
+                return 0xFF5500; // under en time til mørke
+            }
         }
         if (type == 2) {
             var p = procent(2);
@@ -237,7 +458,7 @@ module Data {
         return 1;
     }
 
-    // Lufttrykkets retning de sidste 3 timer: 1 stiger, -1 falder (mere end 1 hPa), 0 ellers.
+    // Lufttrykkets retning de sidste 3 timer: 1 stiger, -1 falder (mere end 1 hPa), -2 falder over 3 hPa, 0 ellers.
     function trykPil() as Number {
         if (!(Toybox has :SensorHistory) || !(SensorHistory has :getPressureHistory)) {
             return 0;
@@ -254,6 +475,9 @@ module Data {
             return 0;
         }
         var forskel = (nyeste.data as Numeric).toFloat() - (aeldste.data as Numeric).toFloat();
+        if (forskel < -300.0) {
+            return -2; // storm på vej: fald over 3 hPa
+        }
         if (forskel > 100.0) {
             return 1;
         }

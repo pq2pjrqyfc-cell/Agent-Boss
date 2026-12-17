@@ -1,4 +1,20 @@
 <settings>
+    <setting propertyKey="@Properties.Sprog" title="@Strings.SprogTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Sprog0</listEntry>
+            <listEntry value="1">@Strings.Sprog1</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Urtype" title="@Strings.UrtypeTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Urtype0</listEntry>
+            <listEntry value="1">@Strings.Urtype1</listEntry>
+            <listEntry value="2">@Strings.Urtype2</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.UgeVedKlokke" title="@Strings.UgeVedKlokkeTitel">
+        <settingConfig type="boolean"/>
+    </setting>
     <setting propertyKey="@Properties.Layout" title="@Strings.LayoutTitel">
         <settingConfig type="list">
             <listEntry value="6">@Strings.Layout6</listEntry>
@@ -14,6 +30,15 @@
             <listEntry value="1">@Strings.Baggrund1</listEntry>
             <listEntry value="2">@Strings.Baggrund2</listEntry>
         </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.PulsZoner" title="@Strings.PulsZonerTitel">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.RoligHvile" title="@Strings.RoligHvileTitel">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.Vinter" title="@Strings.VinterTitel">
+        <settingConfig type="boolean"/>
     </setting>
     <setting propertyKey="@Properties.Tema" title="@Strings.TemaTitel">
         <settingConfig type="list">
@@ -64,6 +89,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -88,6 +116,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F1Farve" title="@Strings.F1FarveTitel">
@@ -108,6 +139,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -132,6 +166,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F2Farve" title="@Strings.F2FarveTitel">
@@ -152,6 +189,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -176,6 +216,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F3Farve" title="@Strings.F3FarveTitel">
@@ -196,6 +239,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -220,6 +266,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F4Farve" title="@Strings.F4FarveTitel">
@@ -240,6 +289,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -264,6 +316,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F5Farve" title="@Strings.F5FarveTitel">
@@ -284,6 +339,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -308,6 +366,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F6Farve" title="@Strings.F6FarveTitel">
@@ -328,6 +389,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -352,6 +416,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F7Farve" title="@Strings.F7FarveTitel">
@@ -372,6 +439,9 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.D0</listEntry>
             <listEntry value="6">@Strings.D6</listEntry>
+            <listEntry value="104">@Strings.D104</listEntry>
+            <listEntry value="103">@Strings.D103</listEntry>
+            <listEntry value="105">@Strings.D105</listEntry>
             <listEntry value="8">@Strings.D8</listEntry>
             <listEntry value="39">@Strings.D39</listEntry>
             <listEntry value="18">@Strings.D18</listEntry>
@@ -396,6 +466,9 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="100">@Strings.D100</listEntry>
+            <listEntry value="101">@Strings.D101</listEntry>
+            <listEntry value="102">@Strings.D102</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.F8Farve" title="@Strings.F8FarveTitel">

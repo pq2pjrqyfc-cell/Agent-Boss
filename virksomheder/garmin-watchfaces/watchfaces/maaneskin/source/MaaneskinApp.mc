@@ -18,7 +18,7 @@ class MaaneskinApp extends Application.AppBase {
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
         _view = new MaaneskinView();
-        return [_view as MaaneskinView];
+        return [_view as MaaneskinView, new MaaneskinDelegate(_view as MaaneskinView)];
     }
 
     // Kaldes når brugeren ændrer indstillinger i Garmin Connect.

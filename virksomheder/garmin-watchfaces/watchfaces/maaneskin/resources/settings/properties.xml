@@ -19,6 +19,12 @@
     <property id="F7Farve" type="number">0</property>
     <property id="F8Data" type="number">15</property>
     <property id="F8Farve" type="number">0</property>
+    <property id="Sprog" type="number">0</property>
+    <property id="Urtype" type="number">0</property>
+    <property id="UgeVedKlokke" type="boolean">true</property>
+    <property id="PulsZoner" type="boolean">true</property>
+    <property id="RoligHvile" type="boolean">false</property>
+    <property id="Vinter" type="boolean">true</property>
     <property id="Baggrund" type="number">0</property>
     <property id="Tema" type="number">0</property>
     <property id="Nat" type="boolean">false</property>

@@ -65,7 +65,7 @@ V1 kører kun på Claude-modeller. Omniroute og Azure er droppet; se boss-ekster
 ## Dashboardet
 
 Privat Claude-side: https://claude.ai/artifact/9U8Q5S7jd6F7emkLGXGL7k (slug `4492c00b-1310-42a2-a5b3-35603f67300b`).
-Kildekoden ligger i `dashboard/index.html`. Agenter skriver til dens database med værktøjet `db_write` (claude-artifacts). Se skillen **boss-dashboard** for samlinger og felter.
+Kildekoden ligger i `dashboard/index.html`. Agenter skriver til dens database med værktøjet **ArtifactData** (url https://claude.ai/artifact/9U8Q5S7jd6F7emkLGXGL7k); findes det ikke, bruges reserven `db_get`/`db_write` (claude-artifacts) med slug. Se skillen **boss-dashboard** for samlinger og felter.
 
 ## Rytme
 

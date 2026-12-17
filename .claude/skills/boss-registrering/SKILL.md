@@ -10,14 +10,14 @@ Alt nyt skal ind i ét samlet billede. Ingen agent må køre uden at være regis
 ## 1. Ny virksomhed
 1. Vælg id (små bogstaver, bindestreg), navn og én linjes beskrivelse.
 2. Tilføj til `agents/registry.json` under `virksomheder`.
-3. `db_write` `set` på `virksomheder/<id>` med `navn`, `beskrivelse`, `raekkefoelge`, `oprettet`.
+3. Skriv (ArtifactData, reserve `db_write`; se boss-dashboard afsnit 1) `set` på `virksomheder/<id>` med `navn`, `beskrivelse`, `raekkefoelge`, `oprettet`.
 4. Log: `niveau: "info"`, "Ny virksomhed: <navn>".
 
 ## 2. Ny agent
 1. Skriv jobbeskrivelsen i `agents/jobbeskrivelser/<id>.md` efter skabelonen i boss-agentdesign.
 2. Vælg model efter boss-modelvalg.
 3. Tilføj til `agents/registry.json` under `agenter`.
-4. `db_write` `set` på `agenter/<id>` med alle felter fra boss-dashboard (status `klar`, `modelLaas: "auto"`).
+4. Skriv (ArtifactData, reserve `db_write`) `set` på `agenter/<id>` med alle felter fra boss-dashboard (status `klar`, `modelLaas: "auto"`).
 5. Hvis agenten er en planlagt opgave: dens prompt skal indeholde STATUS-BLOKKEN nedenfor. At oprette eller ændre en planlagt opgave kræver Mads' ja.
 6. Log: "Ny agent: <navn> i <virksomhed>".
 

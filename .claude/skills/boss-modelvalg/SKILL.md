@@ -17,7 +17,7 @@ Godkendt af Mads 14-12-2026. Mål: brug ikke den dyreste model til ligegyldige o
 Spørg: *Hvor dyrt er en fejl, og hvor meget skal der tænkes?* Lav risiko + klare regler → Haiku. Skøn og skrivning → Sonnet. Høj risiko, jura eller dom over andre agenter → Opus.
 
 ## 2. Mads' lås vinder
-Står `modelLaas` på agenten i dashboardet til haiku/sonnet/opus, bruges den model, uanset hvad Boss mener. `auto` = Boss vælger. Læs låsen med `db_get agenter/<id>` før en kørsel planlægges eller ændres.
+Står `modelLaas` på agenten i dashboardet til haiku/sonnet/opus, bruges den model, uanset hvad Boss mener. `auto` = Boss vælger. Læs låsen i `agenter/<id>` (ArtifactData, reserve `db_get`; se boss-dashboard afsnit 1) før en kørsel planlægges eller ændres.
 
 ## 3. Eskalering
 1. Fejler den billige model (forkert svar, tjekliste ikke opfyldt, opgave ikke løst), prøves **ét niveau op** (Haiku → Sonnet → Opus). Log det.

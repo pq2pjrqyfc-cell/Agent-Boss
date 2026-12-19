@@ -2,6 +2,7 @@
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
     <iq:application id="c509a62a324641efbce7c554de3af96d" type="watchface" name="@Strings.AppName" entry="MaaneskinApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.2.0">
         <iq:products>
+            <iq:product id="fenix8solar47mm"/>
             <iq:product id="fenix8solar51mm"/>
         </iq:products>
         <iq:permissions>

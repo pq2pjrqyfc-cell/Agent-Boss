@@ -111,6 +111,8 @@ class MaaneskinView extends WatchUi.WatchFace {
     private var _sparer as Boolean = false; // batteri-skån under 15 %, slås fra igen over 20 %
 
     // Felternes placering (x, y) og type, så et tryk kan finde det rigtige felt.
+    const FELT_X = [82, 160, 82, 198, 30, 250, 92, 188] as Array<Number>;
+    const FELT_Y = [72, 72, 192, 192, 140, 140, 226, 226] as Array<Number>;
     var feltX as Array<Number> = [82, 160, 82, 198, 30, 250, 92, 188] as Array<Number>;
     var feltY as Array<Number> = [72, 72, 192, 192, 140, 140, 226, 226] as Array<Number>;
 
@@ -162,8 +164,21 @@ class MaaneskinView extends WatchUi.WatchFace {
         return standard;
     }
 
+    // Alt er tegnet til en skærm på 280 pixels. ssk() skalerer en position til urets egen skærm
+    // (fx 260 pixels på fēnix 8 47 mm). På 280 pixels ændrer den intet.
+    private var _w as Number = 280;
+
+    private function sk(v as Number) as Number {
+        return _w == 280 ? v : (v * _w + 140) / 280;
+    }
+
     function onLayout(dc as Dc) as Void {
         _visesDag = null;
+        _w = dc.getWidth();
+        for (var i = 0; i < 8; i++) {
+            feltX[i] = sk(FELT_X[i]);
+            feltY[i] = sk(FELT_Y[i]);
+        }
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -233,13 +248,13 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
 
         // Notifikationer øverst
-        tegnNotifikation(dc, cx, 22);
-        tegnStatusikoner(dc, cx, 22);
+        tegnNotifikation(dc, cx, sk(22));
+        tegnStatusikoner(dc, cx, sk(22));
 
         // Felter over klokken
-        tegnFelt(dc, _data[0], _farver[0], 82, 72);
+        tegnFelt(dc, _data[0], _farver[0], feltX[0], feltY[0]);
         // Felt 2 rykket ind mod midten, så det ikke ligger oven i månen.
-        tegnFelt(dc, _data[1], _farver[1], 160, 72);
+        tegnFelt(dc, _data[1], _farver[1], feltX[1], feltY[1]);
 
         if (rolig || _storKlokke) {
             tegnKlokke(dc, cx, true);
@@ -247,13 +262,13 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
 
         // Felter under klokken
-        tegnFelt(dc, _data[2], _farver[2], 82, 192);
-        tegnFelt(dc, _data[3], _farver[3], 198, 192);
+        tegnFelt(dc, _data[2], _farver[2], feltX[2], feltY[2]);
+        tegnFelt(dc, _data[3], _farver[3], feltX[3], feltY[3]);
 
         // Ekstra række ved 8 felter
         if (_layout == 8) {
-            tegnFelt(dc, _data[6], _farver[6], 92, 226);
-            tegnFelt(dc, _data[7], _farver[7], 188, 226);
+            tegnFelt(dc, _data[6], _farver[6], feltX[6], feltY[6]);
+            tegnFelt(dc, _data[7], _farver[7], feltX[7], feltY[7]);
         }
 
         // Klokken tegnes sidst, så viserne ligger øverst.
@@ -263,9 +278,9 @@ class MaaneskinView extends WatchUi.WatchFace {
     // Digital, analog eller begge. Ugenummer og sekunder på linjen under klokken.
     private function tegnKlokke(dc as Dc, cx as Number, ekstra as Boolean) as Void {
         if (_urtype == 0) {
-            tekstMedKant(dc, cx, _storKlokke ? 140 : 128, _storKlokke ? Graphics.FONT_NUMBER_THAI_HOT : Graphics.FONT_NUMBER_HOT, tidTekst(), _klokkeFarve);
+            tekstMedKant(dc, cx, sk(_storKlokke ? 140 : 128), _storKlokke ? Graphics.FONT_NUMBER_THAI_HOT : Graphics.FONT_NUMBER_HOT, tidTekst(), _klokkeFarve);
         } else if (_urtype == 2) {
-            tekstMedKant(dc, cx, 106, Graphics.FONT_MEDIUM, tidTekst(), _klokkeFarve);
+            tekstMedKant(dc, cx, sk(106), Graphics.FONT_MEDIUM, tidTekst(), _klokkeFarve);
         }
         if (ekstra) {
             var linje = "";
@@ -277,8 +292,8 @@ class MaaneskinView extends WatchUi.WatchFace {
             }
             if (linje.length() > 0 && !(_storKlokke && _urtype == 0)) {
                 // Med sekunder hele tiden rykker ugenummeret lidt til venstre, så sekunderne får plads.
-                var lx = (_sekLav && _urtype == 0) ? cx - 12 : cx;
-                tekstMedKant(dc, lx, _urtype == 0 ? 172 : 168, Graphics.FONT_XTINY, linje, _klokkeFarve);
+                var lx = (_sekLav && _urtype == 0) ? cx - sk(12) : cx;
+                tekstMedKant(dc, lx, sk(_urtype == 0 ? 172 : 168), Graphics.FONT_XTINY, linje, _klokkeFarve);
             }
             if (_sekLav && _urtype == 0 && !_storKlokke) {
                 tegnSekunder(dc);
@@ -294,14 +309,14 @@ class MaaneskinView extends WatchUi.WatchFace {
     private const SEK_Y = 172;
 
     private function tegnSekunder(dc as Dc) as Void {
-        tekstMedKant(dc, SEK_X, SEK_Y, Graphics.FONT_XTINY, System.getClockTime().sec.format("%02d"), _klokkeFarve);
+        tekstMedKant(dc, sk(SEK_X), sk(SEK_Y), Graphics.FONT_XTINY, System.getClockTime().sec.format("%02d"), _klokkeFarve);
     }
 
     function onPartialUpdate(dc as Dc) as Void {
         if (!_sekLav || _urtype != 0 || _storKlokke || erNat() || _baggrund == null) {
             return;
         }
-        dc.setClip(SEK_X - 9, SEK_Y - 8, 18, 16);
+        dc.setClip(sk(SEK_X) - 9, sk(SEK_Y) - 8, 18, 16);
         dc.drawBitmap(0, 0, _baggrund as BitmapResource);
         tegnSekunder(dc);
         dc.clearClip();
@@ -316,11 +331,11 @@ class MaaneskinView extends WatchUi.WatchFace {
             var v = Math.toRadians(i * 30);
             var s = Math.sin(v);
             var c = Math.cos(v);
-            var inde = i % 3 == 0 ? 118 : 124;
+            var inde = sk(i % 3 == 0 ? 118 : 124);
             var x1 = cx + (inde * s).toNumber();
             var y1 = cx - (inde * c).toNumber();
-            var x2 = cx + (134 * s).toNumber();
-            var y2 = cx - (134 * c).toNumber();
+            var x2 = cx + (sk(134) * s).toNumber();
+            var y2 = cx - (sk(134) * c).toNumber();
             dc.setPenWidth(i % 3 == 0 ? 5 : 3);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(x1, y1, x2, y2);
@@ -331,11 +346,11 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.setPenWidth(1);
         var timeVinkel = ((ur.hour % 12) * 60 + ur.min) / 720.0 * 2 * Math.PI;
         var minVinkel = ur.min / 60.0 * 2 * Math.PI;
-        tegnViser(dc, cx, timeVinkel, 62, 5, _klokkeFarve);
-        tegnViser(dc, cx, minVinkel, 100, 4, _klokkeFarve);
+        tegnViser(dc, cx, timeVinkel, sk(62), 5, _klokkeFarve);
+        tegnViser(dc, cx, minVinkel, sk(100), 4, _klokkeFarve);
         if (_vaagen) {
             var sekVinkel = ur.sec / 60.0 * 2 * Math.PI;
-            tegnViser(dc, cx, sekVinkel, 108, 1, 0xFF5500);
+            tegnViser(dc, cx, sekVinkel, sk(108), 1, 0xFF5500);
         }
         // Midterknap
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -381,9 +396,9 @@ class MaaneskinView extends WatchUi.WatchFace {
         if (p > 0.47 && p < 0.53) {
             return; // fuldmåne: ingen skygge
         }
-        var mx = 192;
-        var my = 58;
-        var r = 18;
+        var mx = sk(192);
+        var my = sk(58);
+        var r = sk(18);
         var c = Math.cos(2 * Math.PI * p);
         dc.setColor(0x000055, Graphics.COLOR_TRANSPARENT);
         for (var dy = -r; dy <= r; dy++) {
@@ -731,8 +746,8 @@ class MaaneskinView extends WatchUi.WatchFace {
         var f = _vaagen && _bevaegelse ? _frame : 0;
 
         // Skyer: står stille i lav-strøm, driver når uret er vågent.
-        tegnSky(dc, ((40 + f) % 320) - 40, 76);
-        tegnSky(dc, ((210 + f / 2) % 320) - 40, 92);
+        tegnSky(dc, sk(((40 + f) % 320) - 40), sk(76));
+        tegnSky(dc, sk(((210 + f / 2) % 320) - 40), sk(92));
 
         if (!(_vaagen && _bevaegelse)) {
             return;
@@ -744,15 +759,15 @@ class MaaneskinView extends WatchUi.WatchFace {
             var n = STJERNER.size() / 2;
             for (var i = 0; i < n; i++) {
                 if ((f + i * 3) % 8 < 2) {
-                    dc.fillRectangle(STJERNER[i * 2] - 1, STJERNER[i * 2 + 1] - 1, 3, 3);
+                    dc.fillRectangle(sk(STJERNER[i * 2]) - 1, sk(STJERNER[i * 2 + 1]) - 1, 3, 3);
                 }
             }
         }
 
         // Søen glitrer: korte lysstriber, der flytter sig.
         for (var j = 0; j < 7; j++) {
-            var x = 100 + ((j * 37 + f * 5) % 125);
-            var y = 216 + ((j * 11 + f) % 24);
+            var x = sk(100 + ((j * 37 + f * 5) % 125));
+            var y = sk(216 + ((j * 11 + f) % 24));
             if (_dag) {
                 dc.setColor(j % 2 == 0 ? 0xFFFFAA : 0xFFFFFF, Graphics.COLOR_TRANSPARENT);
             } else {
@@ -770,10 +785,10 @@ class MaaneskinView extends WatchUi.WatchFace {
         var fase = Data.maanefase();
         if (!_dag && fase > 0.466 && fase < 0.534) {
             for (var m = 0; m < 10; m++) {
-                var my = 206 + m * 3;
+                var my = sk(206 + m * 3);
                 var bredde = 2 + ((f + m) % 4);
                 dc.setColor(m % 2 == 0 ? 0xFFFFAA : 0xFFFFFF, Graphics.COLOR_TRANSPARENT);
-                dc.drawLine(192 - bredde, my, 192 + bredde, my);
+                dc.drawLine(sk(192) - bredde, my, sk(192) + bredde, my);
             }
         }
 
@@ -798,8 +813,8 @@ class MaaneskinView extends WatchUi.WatchFace {
         // Stjerneskud de første ~1,5 sekunder (kun om natten).
         if (!_dag && f >= 2 && f <= 12) {
             var t = f - 2;
-            var hx = 150 - t * 7;
-            var hy = 20 + t * 3;
+            var hx = sk(150 - t * 7);
+            var hy = sk(20 + t * 3);
             dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(2);
             dc.drawLine(hx, hy, hx + 21, hy - 9);
@@ -829,18 +844,18 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
         var kx = -112 + ((f * 4 + 208) % 360);
         var ky = 14 + ((96 - kx) * 35) / 100;
-        dc.drawBitmap(kx, ky, _slaede as BitmapResource);
+        dc.drawBitmap(sk(kx), sk(ky), _slaede as BitmapResource);
 
         if (!levende) {
             return;
         }
         // Lygten (ca. 48, 199) og hyttens vinduer blafrer.
         dc.setColor(f % 4 < 2 ? 0xFFFF55 : 0xFFAA00, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(46, 196, 4, 6);
+        dc.fillRectangle(sk(46), sk(196), 4, 6);
         dc.setColor((f + 1) % 6 < 3 ? 0xFFFF55 : 0xFFAA00, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(214, 196, 3, 3);
+        dc.fillRectangle(sk(214), sk(196), 3, 3);
         dc.setColor((f + 2) % 6 < 3 ? 0xFFAA00 : 0xFFFF55, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(236, 196, 3, 3);
+        dc.fillRectangle(sk(236), sk(196), 3, 3);
 
         // Sne: mange fnug i forskellige størrelser, der daler med lidt vind.
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
@@ -867,8 +882,9 @@ class MaaneskinView extends WatchUi.WatchFace {
     // Nordlyset bølger: lodrette lysstriber, der glider sidelæns og skifter længde.
     private function tegnNordlys(dc as Dc, f as Number) as Void {
         for (var i = 0; i < 14; i++) {
-            var x = 50 + ((i * 23 + f * 2) % 190);
-            var top = nordlysTop(x);
+            var x0 = 50 + ((i * 23 + f * 2) % 190);
+            var top = sk(nordlysTop(x0));
+            var x = sk(x0);
             var laengde = 6 + ((f + i * 5) % 12);
             dc.setColor(i % 3 == 0 ? 0xAAFFAA : (i % 3 == 1 ? 0x55FFAA : 0x00FF55), Graphics.COLOR_TRANSPARENT);
             // Prikket stribe (hver anden pixel), så den glimter i stedet for at stå skarpt.
@@ -885,16 +901,16 @@ class MaaneskinView extends WatchUi.WatchFace {
     // Søen og bækken: lysstriber på søen (varme ved hytten) og prikker, der løber ned ad bækken.
     private function tegnJuleVand(dc as Dc, f as Number) as Void {
         for (var j = 0; j < 9; j++) {
-            var x = 70 + ((j * 29 + f * 3) % 130);
-            var y = 168 + ((j * 7 + f / 2) % 20);
-            dc.setColor(x > 160 ? 0xFFAA55 : (j % 2 == 0 ? 0xAAFFFF : 0x55AAFF), Graphics.COLOR_TRANSPARENT);
+            var x = sk(70 + ((j * 29 + f * 3) % 130));
+            var y = sk(168 + ((j * 7 + f / 2) % 20));
+            dc.setColor(x > sk(160) ? 0xFFAA55 : (j % 2 == 0 ? 0xAAFFFF : 0x55AAFF), Graphics.COLOR_TRANSPARENT);
             dc.drawLine(x, y, x + 5 + (j % 3) * 3, y);
         }
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
         for (var k = 0; k < 7; k++) {
             var t = ((f * 3 + k * 15) % 100) / 100.0;
-            var px = 160 - (40 * t).toNumber() + (k % 3) * 4;
-            var py = 238 + (26 * t).toNumber();
+            var px = sk(160 - (40 * t).toNumber() + (k % 3) * 4);
+            var py = sk(238 + (26 * t).toNumber());
             dc.fillRectangle(px, py, 2, 2);
         }
     }
@@ -911,8 +927,8 @@ class MaaneskinView extends WatchUi.WatchFace {
             }
             dc.setColor(0xAAFFFF, Graphics.COLOR_TRANSPARENT);
             for (var j = 0; j < 4; j++) {
-                var rx = 110 + ((j * 37 + f * 7) % 100);
-                var ry = 218 + (j * 5) % 18;
+                var rx = sk(110 + ((j * 37 + f * 7) % 100));
+                var ry = sk(218 + (j * 5) % 18);
                 dc.drawEllipse(rx, ry, 2 + (f + j) % 4, 1);
             }
         } else if (ikon == 3 && !_vinter) {
@@ -925,7 +941,7 @@ class MaaneskinView extends WatchUi.WatchFace {
             // Tåge: grå prikkede bånd, der glider hen over søen.
             dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
             for (var b = 0; b < 3; b++) {
-                var by = 200 + b * 12;
+                var by = sk(200 + b * 12);
                 for (var x = (f * 2 + b * 7) % 6; x < 280; x += 6) {
                     dc.drawPoint(x, by);
                     dc.drawPoint(x + 3, by + 2);
@@ -936,7 +952,7 @@ class MaaneskinView extends WatchUi.WatchFace {
             dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
             for (var st = 0; st < 8; st++) {
                 if ((f + st * 2) % 6 < 3) {
-                    dc.drawPoint(30 + (st * 31) % 220, 14 + (st * 17) % 50);
+                    dc.drawPoint(sk(30 + (st * 31) % 220), sk(14 + (st * 17) % 50));
                 }
             }
         }
@@ -960,7 +976,7 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         for (var b = 0; b < 2; b++) {
             var bx = ((f * 3 + b * 150) % 320) - 20;
-            var by = 44 + b * 14 + ((f + b * 4) % 8 < 4 ? 0 : 1);
+            var by = sk(44 + b * 14) + ((f + b * 4) % 8 < 4 ? 0 : 1);
             var vinge = (f + b) % 4 < 2 ? 3 : 1;
             dc.drawLine(bx - 4, by - vinge, bx, by);
             dc.drawLine(bx, by, bx + 4, by - vinge);
@@ -970,8 +986,8 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
         for (var k = 0; k < 6; k++) {
             var t = ((f * 2 + k * 17) % 100) / 100.0;
-            var px = 150 - (25 * t).toNumber() + (k % 2) * 3;
-            var py = 246 + (26 * t).toNumber();
+            var px = sk(150 - (25 * t).toNumber() + (k % 2) * 3);
+            var py = sk(246 + (26 * t).toNumber());
             dc.fillRectangle(px, py, 2, 2);
         }
     }

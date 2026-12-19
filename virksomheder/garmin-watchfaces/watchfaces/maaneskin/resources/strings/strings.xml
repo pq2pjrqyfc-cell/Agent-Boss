@@ -61,6 +61,10 @@
     <string id="SprogTitel">Sprog på urskiven</string>
     <string id="Sprog0">Dansk</string>
     <string id="Sprog1">English</string>
+    <string id="JulTitel">Juletema</string>
+    <string id="Jul0">Automatisk i december</string>
+    <string id="Jul1">Fra</string>
+    <string id="Jul2">Altid til</string>
     <string id="UrtypeTitel">Urtype</string>
     <string id="Urtype0">Digital</string>
     <string id="Urtype1">Analog</string>

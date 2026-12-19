@@ -5,6 +5,13 @@
             <listEntry value="1">@Strings.Sprog1</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Jul" title="@Strings.JulTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Jul0</listEntry>
+            <listEntry value="1">@Strings.Jul1</listEntry>
+            <listEntry value="2">@Strings.Jul2</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.Urtype" title="@Strings.UrtypeTitel">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Urtype0</listEntry>

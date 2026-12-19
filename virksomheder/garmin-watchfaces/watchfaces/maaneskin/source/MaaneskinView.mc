@@ -54,6 +54,7 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
         _baggrundValg = tal("Baggrund", 0);
         _urtype = tal("Urtype", 0);
+        _julValg = tal("Jul", 0);
         Data.sprog = tal("Sprog", 0);
         _ugeVed = sand("UgeVedKlokke", true);
         _pulsZoner = sand("PulsZoner", true);
@@ -91,7 +92,9 @@ class MaaneskinView extends WatchUi.WatchFace {
     }
     private var _baggrundValg as Number = 0; // 0 automatisk, 1 altid nat, 2 altid dag
     private var _dag as Boolean = false;
-    private var _visesDag as Boolean? = null;
+    private var _visesDag as Number? = null; // hvilket billede er indlæst: 0 nat, 1 dag, 2 jul
+    private var _jul as Boolean = false;
+    private var _julValg as Number = 0; // 0 automatisk i december, 1 fra, 2 altid
     private var _natStart as Number = 23;
     private var _natSlut as Number = 6;
 
@@ -140,15 +143,17 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.clear();
         // Dag- eller natbillede. Kun ét billede er indlæst ad gangen.
         _dag = _baggrundValg == 2 || (_baggrundValg == 0 && Data.erDag());
-        if (_visesDag == null || _visesDag != _dag || _baggrund == null) {
+        _jul = _julValg == 2 || (_julValg == 0 && (Gregorian.info(Time.now(), Time.FORMAT_SHORT).month as Number) == 12);
+        var billede = _jul ? 2 : (_dag ? 1 : 0);
+        if (_visesDag == null || _visesDag != billede || _baggrund == null) {
             _baggrund = null;
-            _baggrund = WatchUi.loadResource(_dag ? Rez.Drawables.BaggrundDag : Rez.Drawables.Baggrund) as BitmapResource;
-            _visesDag = _dag;
+            _baggrund = WatchUi.loadResource(billede == 2 ? Rez.Drawables.BaggrundJul : (billede == 1 ? Rez.Drawables.BaggrundDag : Rez.Drawables.Baggrund)) as BitmapResource;
+            _visesDag = billede;
         }
         if (_baggrund != null) {
             dc.drawBitmap(0, 0, _baggrund as BitmapResource);
         }
-        if (!_dag) {
+        if (!_dag && !_jul) {
             tegnMaanefase(dc);
         }
 
@@ -166,8 +171,12 @@ class MaaneskinView extends WatchUi.WatchFace {
         var rolig = _rolig && !_vaagen;
 
         if (!rolig) {
-            tegnBevaegelse(dc);
-            tegnSol(dc);
+            if (_jul) {
+                tegnJul(dc);
+            } else {
+                tegnBevaegelse(dc);
+                tegnSol(dc);
+            }
         }
 
         // Buer i siderne (felt 5 og 6)
@@ -627,6 +636,36 @@ class MaaneskinView extends WatchUi.WatchFace {
             dc.setPenWidth(1);
             dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(hx - 1, hy - 1, 3, 3);
+        }
+    }
+
+    // Julebilledet: sne falder, lygten og hyttens vinduer blafrer, nordlyset funkler.
+    private function tegnJul(dc as Dc) as Void {
+        if (!(_vaagen && _bevaegelse)) {
+            return;
+        }
+        var f = _frame;
+        // Lygten (ca. 48, 199) og hyttens vinduer blafrer.
+        dc.setColor(f % 4 < 2 ? 0xFFFF55 : 0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(46, 196, 4, 6);
+        dc.setColor((f + 1) % 6 < 3 ? 0xFFFF55 : 0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(214, 196, 3, 3);
+        dc.setColor((f + 2) % 6 < 3 ? 0xFFAA00 : 0xFFFF55, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(236, 196, 3, 3);
+        // Nordlyset funkler: små grønne og hvide prikker, der skifter plads.
+        for (var a = 0; a < 6; a++) {
+            var ax = 60 + ((a * 41 + f * 3) % 160);
+            var ay = 30 + ((a * 13 + f) % 30);
+            dc.setColor(a % 2 == 0 ? 0x55FFAA : 0xAAFFFF, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(ax, ay, 2, 1);
+        }
+        // Sne: flere og større fnug end vintersneen, med lidt vind.
+        dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+        for (var k = 0; k < 26; k++) {
+            var sx = (k * 47 + f * (k % 2 == 0 ? 1 : -1) + 280) % 280;
+            var sy = (k * 31 + f * (2 + k % 3)) % 280;
+            var st = k % 4 == 0 ? 3 : 2;
+            dc.fillRectangle(sx, sy, st, st);
         }
     }
 

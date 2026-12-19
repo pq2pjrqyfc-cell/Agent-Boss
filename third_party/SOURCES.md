@@ -13,7 +13,13 @@ Opdatér kun med `scripts/vendor-skills.sh` efter Mads' ja, og læs diffen førs
 | Anthropic skills | github.com/anthropics/skills | c82f95bc9d46 | Apache-2.0 | Kun `webapp-testing` (Playwright-test af web-sider), til Sandkassen. Gennemlæst 14-12-2026: kun lokale scripts, intet sendes ud. |
 | UI UX Pro Max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | 8b1c52645dde | MIT | Kun hoved-skillen `ui-ux-pro-max` (stil-, farve-, font- og UX-database med lokalt søgescript). Gennemlæst 15-12-2026: ingen netværkskald, ingen hooks. Til dashboardets testversion i Sandkassen. |
 
+Brugt i GitHub-workflowet (ikke som skill):
+- **connect-iq-sdk-manager-cli** (github.com/lindell/connect-iq-sdk-manager-cli, Apache-2.0), tag v0.8.4 / commit ed5d91fbacc0. Henter Connect IQ SDK og ure i `.github/workflows/garmin-byg.yml`. Gennemlæst 15-12-2026: kontakter kun Garmins egne servere (developer.garmin.com, api.gcs.garmin.com, sso.garmin.com, services.garmin.com); install-scriptet tjekker sha256.
+
 Ikke installeret:
+- **Garmin-skills/plugins**: der fandtes ingen gennemprøvede Claude-skills eller plugins til Connect IQ/Monkey C (søgt 15-12-2026). Skillene gw-* er derfor skrevet her ud fra Garmins dokumentation.
+- **Connect IQ-dokumentations-MCP'er** (fx ztuskes/garmin-documentation-mcp-server, deugene/connect-iq-mcp): lokale servere, der kun kan køre på Mads' pc, ikke i cloud-tråde. Ikke nødvendige nu.
+- **garmin-dev** (github.com/wistrand/garmin-dev): Docker-miljø med simulator. Ingen licens → ikke kopieret; kun brugt som læsning om faldgruber.
 - **RTK** (github.com/rtk-ai/rtk, Apache-2.0 + BUSL-1.1): sparer tokens ved at komprimere kommando-output via et hook og et program. Hooks fra repoet kører ikke i cloud-tråde, og programmet findes ikke i containeren. Kan i stedet installeres på Mads' egen pc eller via miljøets opsætningsscript (Mads' indstilling).
 
 Allerede på Mads' konto, derfor ikke kopieret hertil:

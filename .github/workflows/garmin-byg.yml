@@ -1,0 +1,132 @@
+# Garmin Watch Faces: oversætter alle watch faces (og skabelonen) med Connect IQ SDK.
+# Kræver hemmelighederne GARMIN_USERNAME, GARMIN_PASSWORD og CIQ_AGREEMENT_HASH (se virksomheder/garmin-watchfaces/blokeringer.md).
+# Uden dem springes byggeriet over med en advarsel (ingen fejl).
+# Kun manuel kørsel: Garmin-login stoppes af captcha i GitHub (15-12-2026). Standard er byg på Mads' pc.
+name: garmin-byg
+
+on:
+  workflow_dispatch:
+    inputs:
+      handling:
+        description: "byg = oversæt alle watch faces. vis-aftale = vis Garmins SDK-licens og dens hash (læs den, før du godkender)."
+        type: choice
+        options: [byg, vis-aftale]
+        default: byg
+
+permissions:
+  contents: read
+
+env:
+  # Låst version af connect-iq-sdk-manager-cli (github.com/lindell/connect-iq-sdk-manager-cli, Apache-2.0), gennemlæst 15-12-2026.
+  CIQ_CLI_COMMIT: ed5d91fbacc05ad561aa448640a539a73b6c6ace
+  CIQ_CLI_TAG: v0.8.4
+  CIQ_SDK: "^8"
+
+jobs:
+  byg:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Installer SDK-manager (låst version, sha256-tjek i scriptet)
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSfL "https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/${CIQ_CLI_COMMIT}/install.sh" | sh -s -- -b "$HOME/bin" "${CIQ_CLI_TAG}"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Vis SDK-licensen og dens hash (læs licensen på linket, før hashen bruges)
+        run: connect-iq-sdk-manager agreement view
+
+      - name: Tjek hemmeligheder
+        id: tjek
+        if: github.event_name != 'workflow_dispatch' || inputs.handling == 'byg'
+        env:
+          U: ${{ secrets.GARMIN_USERNAME }}
+          P: ${{ secrets.GARMIN_PASSWORD }}
+          H: ${{ secrets.CIQ_AGREEMENT_HASH }}
+        run: |
+          if [ -z "$U" ] || [ -z "$P" ] || [ -z "$H" ]; then
+            echo "::warning::Mangler GARMIN_USERNAME, GARMIN_PASSWORD eller CIQ_AGREEMENT_HASH. Byggeriet springes over (se blokeringer.md)."
+            echo "klar=nej" >> "$GITHUB_OUTPUT"
+          else
+            echo "klar=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fejlsøg Garmin-login (uden adgangskode)
+        if: steps.tjek.outputs.klar == 'ja'
+        run: |
+          for u in "https://sso.garmin.com/sso/signin?service=https%3A%2F%2Fsso.garmin.com%2Fsso%2Fembed&clientId=ConnectIqSdkManager" "https://sso.garmin.com/sso/embed"; do
+            code=$(curl -s -o /tmp/side.html -w "%{http_code}" -A "Mozilla/5.0" "$u")
+            echo "$u -> HTTP $code"
+            grep -oiE "error code: ?[0-9]+|cloudflare|captcha|Access denied|_csrf" /tmp/side.html | sort | uniq -c | head || true
+          done
+
+      - name: Hent SDK og ure
+        if: steps.tjek.outputs.klar == 'ja'
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          CIQ_AGREEMENT_HASH: ${{ secrets.CIQ_AGREEMENT_HASH }}
+        run: |
+          connect-iq-sdk-manager agreement accept --agreement-hash="$CIQ_AGREEMENT_HASH"
+          connect-iq-sdk-manager login
+          connect-iq-sdk-manager sdk set "$CIQ_SDK"
+          echo "$(connect-iq-sdk-manager sdk current-path --bin)" >> "$GITHUB_PATH"
+          echo "Ure med fenix 8 i navnet (til manifestet):"
+          connect-iq-sdk-manager device list 2>&1 | grep -i "fenix8\|fēnix® 8\|fenix 8" || true
+          for m in virksomheder/garmin-watchfaces/skabeloner/watchface/manifest.xml virksomheder/garmin-watchfaces/watchfaces/*/manifest.xml; do
+            [ -f "$m" ] && connect-iq-sdk-manager device download --manifest="$m"
+          done
+
+      - name: Udviklernøgle
+        if: steps.tjek.outputs.klar == 'ja'
+        env:
+          KEY_B64: ${{ secrets.CIQ_DEVELOPER_KEY }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/developer_key.der"
+          else
+            # Midlertidig nøgle: fin til test og USB, IKKE til butikken (se B5).
+            openssl genrsa -out "$RUNNER_TEMP/key.pem" 4096
+            openssl pkcs8 -topk8 -inform PEM -outform DER -in "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/developer_key.der" -nocrypt
+          fi
+
+      - name: Oversæt alle watch faces til alle ure
+        if: steps.tjek.outputs.klar == 'ja'
+        run: |
+          set -u
+          mkdir -p ud
+          fejl=0
+          rapport=ud/rapport.md
+          echo "| Watch face | Ur | Resultat |" > "$rapport"
+          echo "|---|---|---|" >> "$rapport"
+          for dir in virksomheder/garmin-watchfaces/skabeloner/watchface virksomheder/garmin-watchfaces/watchfaces/*/; do
+            dir="${dir%/}"
+            [ -f "$dir/monkey.jungle" ] || continue
+            navn=$(basename "$dir")
+            for dev in $(grep -o 'iq:product id="[^"]*"' "$dir/manifest.xml" | cut -d'"' -f2); do
+              if monkeyc -d "$dev" -f "$dir/monkey.jungle" -o "ud/${navn}-${dev}.prg" -y "$RUNNER_TEMP/developer_key.der" -w > "ud/${navn}-${dev}.log" 2>&1; then
+                echo "| $navn | $dev | OK |" >> "$rapport"
+              else
+                echo "| $navn | $dev | FEJL (se ${navn}-${dev}.log) |" >> "$rapport"
+                echo "::error::$navn til $dev fejlede"; cat "ud/${navn}-${dev}.log"
+                fejl=1
+              fi
+            done
+          done
+          cat "$rapport" >> "$GITHUB_STEP_SUMMARY"
+          exit $fejl
+
+      - name: Gem .prg-filer og logs
+        if: always() && steps.tjek.outputs.klar == 'ja'
+        uses: actions/upload-artifact@v4
+        with:
+          name: garmin-watchfaces
+          path: ud/
+          retention-days: 30

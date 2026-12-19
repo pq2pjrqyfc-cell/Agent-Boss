@@ -16,6 +16,9 @@ class MaaneskinView extends WatchUi.WatchFace {
     const STJERNER = [117, 11, 160, 11, 143, 16, 93, 17, 175, 18, 199, 24, 70, 29, 80, 33, 99, 33, 158, 33, 144, 38, 62, 45, 227, 45, 157, 52, 119, 53, 70, 57, 38, 58, 127, 63, 97, 66] as Array<Number>;
 
     private var _baggrund as BitmapResource?;
+    // 0 nat, 1 dag, 2 jul, 3 skumring, 4 efterår (dag), 5 forår (dag)
+    private const BILLEDER = [Rez.Drawables.Baggrund, Rez.Drawables.BaggrundDag, Rez.Drawables.BaggrundJul,
+        Rez.Drawables.BaggrundSkumring, Rez.Drawables.BaggrundEfteraar, Rez.Drawables.BaggrundForaar] as Array<ResourceId>;
     private var _timer as Timer.Timer?;
     private var _vaagen as Boolean = false;
     private var _frame as Number = 0;
@@ -42,9 +45,18 @@ class MaaneskinView extends WatchUi.WatchFace {
             _data[i] = tal("F" + (i + 1) + "Data", _data[i]);
             _farver[i] = Data.farve(tal("F" + (i + 1) + "Farve", 0));
         }
+        // Profil overskriver felter og layout (0 = Egen).
+        var profil = tal("Profil", 0);
+        if (profil >= 1 && profil <= 4) {
+            var pr = PROFILER[profil - 1] as Array<Number>;
+            _layout = pr[0];
+            for (var k = 0; k < 8; k++) {
+                _data[k] = pr[1 + k];
+            }
+        }
         // Farvetema overskriver de enkelte farver (0 = Eget).
         var tema = tal("Tema", 0);
-        if (tema >= 1 && tema <= 3) {
+        if (tema >= 1 && tema <= 5) {
             var t = TEMAER[tema - 1] as Array<Number>;
             _klokkeFarve = t[0];
             _notifFarve = t[1];
@@ -61,6 +73,10 @@ class MaaneskinView extends WatchUi.WatchFace {
         _rolig = sand("RoligHvile", false);
         _vinter = sand("Vinter", true);
         _nat = sand("Nat", false);
+        _ikoner = sand("Ikoner", true);
+        _storKlokke = tal("Klokke", 0) == 1;
+        _sekLav = sand("SekLav", false);
+        _vejrBillede = sand("VejrBillede", true);
         _natStart = tal("NatStart", 23);
         _natSlut = tal("NatSlut", 6);
     }
@@ -69,7 +85,17 @@ class MaaneskinView extends WatchUi.WatchFace {
     const TEMAER = [
         [0xFFFFFF, 0x00FFFF, 0xAAFFFF, 0x55AAFF],
         [0xFFAA00, 0xFF55AA, 0xFFFF55, 0xFF5500],
-        [0x55FFAA, 0x55FFFF, 0x00FF55, 0xAA55FF]
+        [0x55FFAA, 0x55FFFF, 0x00FF55, 0xAA55FF],
+        [0xFFFFFF, 0x55AAFF, 0xFFFFFF, 0x55AAFF],
+        [0xFFFFFF, 0xFF0000, 0xFF5555, 0x55FF55]
+    ] as Array<Array<Number> >;
+
+    // Profiler: layout, så felt 1-8 (Hverdag, Løb, Fjeldtur, Minimal).
+    const PROFILER = [
+        [6, 104, 8, 18, 2, 1, 23, 106, 13],
+        [8, 104, 8, 18, 21, 2, 24, 109, 110],
+        [8, 104, 16, 15, 101, 1, 37, 100, 102],
+        [6, 104, 0, 0, 0, 0, 0, 0, 0]
     ] as Array<Array<Number> >;
 
     private var _nat as Boolean = false;
@@ -78,6 +104,11 @@ class MaaneskinView extends WatchUi.WatchFace {
     private var _pulsZoner as Boolean = true;
     private var _rolig as Boolean = false;
     private var _vinter as Boolean = true;
+    private var _ikoner as Boolean = true;
+    private var _storKlokke as Boolean = false;
+    private var _sekLav as Boolean = false;
+    private var _vejrBillede as Boolean = true;
+    private var _sparer as Boolean = false; // batteri-skån under 15 %, slås fra igen over 20 %
 
     // Felternes placering (x, y) og type, så et tryk kan finde det rigtige felt.
     var feltX as Array<Number> = [82, 160, 82, 198, 30, 250, 92, 188] as Array<Number>;
@@ -145,15 +176,25 @@ class MaaneskinView extends WatchUi.WatchFace {
         _dag = _baggrundValg == 2 || (_baggrundValg == 0 && Data.erDag());
         _jul = _julValg == 2 || (_julValg == 0 && (Gregorian.info(Time.now(), Time.FORMAT_SHORT).month as Number) == 12);
         var billede = _jul ? 2 : (_dag ? 1 : 0);
+        if (!_jul && _baggrundValg == 0 && Data.erSkumring()) {
+            billede = 3;
+        } else if (billede == 1) {
+            var md = Gregorian.info(Time.now(), Time.FORMAT_SHORT).month as Number;
+            if (md >= 9 && md <= 11) {
+                billede = 4; // efterår: gyldne træer
+            } else if (md >= 3 && md <= 5) {
+                billede = 5; // forår: lysegrønne træer
+            }
+        }
         if (_visesDag == null || _visesDag != billede || _baggrund == null) {
             _baggrund = null;
-            _baggrund = WatchUi.loadResource(billede == 2 ? Rez.Drawables.BaggrundJul : (billede == 1 ? Rez.Drawables.BaggrundDag : Rez.Drawables.Baggrund)) as BitmapResource;
+            _baggrund = WatchUi.loadResource(BILLEDER[billede]) as BitmapResource;
             _visesDag = billede;
         }
         if (_baggrund != null) {
             dc.drawBitmap(0, 0, _baggrund as BitmapResource);
         }
-        if (!_dag && !_jul) {
+        if (!_dag && !_jul && _visesDag != 3) {
             tegnMaanefase(dc);
         }
 
@@ -168,7 +209,13 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
 
         // Rolig hviletilstand: når uret sover, kun klokken og de to øverste felter.
-        var rolig = _rolig && !_vaagen;
+        var bat = System.getSystemStats().battery;
+        if (bat < 15.0) {
+            _sparer = true;
+        } else if (bat > 20.0) {
+            _sparer = false;
+        }
+        var rolig = (_rolig && !_vaagen) || _sparer;
 
         if (!rolig) {
             if (_jul) {
@@ -194,7 +241,7 @@ class MaaneskinView extends WatchUi.WatchFace {
         // Felt 2 rykket ind mod midten, så det ikke ligger oven i månen.
         tegnFelt(dc, _data[1], _farver[1], 160, 72);
 
-        if (rolig) {
+        if (rolig || _storKlokke) {
             tegnKlokke(dc, cx, true);
             return;
         }
@@ -216,7 +263,7 @@ class MaaneskinView extends WatchUi.WatchFace {
     // Digital, analog eller begge. Ugenummer og sekunder på linjen under klokken.
     private function tegnKlokke(dc as Dc, cx as Number, ekstra as Boolean) as Void {
         if (_urtype == 0) {
-            tekstMedKant(dc, cx, 128, Graphics.FONT_NUMBER_HOT, tidTekst(), _klokkeFarve);
+            tekstMedKant(dc, cx, _storKlokke ? 140 : 128, _storKlokke ? Graphics.FONT_NUMBER_THAI_HOT : Graphics.FONT_NUMBER_HOT, tidTekst(), _klokkeFarve);
         } else if (_urtype == 2) {
             tekstMedKant(dc, cx, 106, Graphics.FONT_MEDIUM, tidTekst(), _klokkeFarve);
         }
@@ -224,17 +271,40 @@ class MaaneskinView extends WatchUi.WatchFace {
             var linje = "";
             if (_ugeVed) {
                 linje = Data.ugeOrd() + " " + Data.ugeNu().format("%d");
-            } else if (_vaagen && _urtype == 0) {
+            } else if (_vaagen && _urtype == 0 && !_sekLav) {
                 // Sekunder kun når ugenummeret er slået fra (analog har sekundviser).
                 linje = System.getClockTime().sec.format("%02d");
             }
-            if (linje.length() > 0) {
-                tekstMedKant(dc, cx, _urtype == 0 ? 172 : 168, Graphics.FONT_XTINY, linje, _klokkeFarve);
+            if (linje.length() > 0 && !(_storKlokke && _urtype == 0)) {
+                // Med sekunder hele tiden rykker ugenummeret lidt til venstre, så sekunderne får plads.
+                var lx = (_sekLav && _urtype == 0) ? cx - 12 : cx;
+                tekstMedKant(dc, lx, _urtype == 0 ? 172 : 168, Graphics.FONT_XTINY, linje, _klokkeFarve);
+            }
+            if (_sekLav && _urtype == 0 && !_storKlokke) {
+                tegnSekunder(dc);
             }
         }
         if (_urtype != 0) {
             tegnAnalog(dc, cx);
         }
+    }
+
+    // Sekunder til højre for ugenummeret. Tegnes også hvert sekund i lav-strøm (onPartialUpdate).
+    private const SEK_X = 166;
+    private const SEK_Y = 172;
+
+    private function tegnSekunder(dc as Dc) as Void {
+        tekstMedKant(dc, SEK_X, SEK_Y, Graphics.FONT_XTINY, System.getClockTime().sec.format("%02d"), _klokkeFarve);
+    }
+
+    function onPartialUpdate(dc as Dc) as Void {
+        if (!_sekLav || _urtype != 0 || _storKlokke || erNat() || _baggrund == null) {
+            return;
+        }
+        dc.setClip(SEK_X - 9, SEK_Y - 8, 18, 16);
+        dc.drawBitmap(0, 0, _baggrund as BitmapResource);
+        tegnSekunder(dc);
+        dc.clearClip();
     }
 
     // ---------- Analogt ur ----------
@@ -352,7 +422,10 @@ class MaaneskinView extends WatchUi.WatchFace {
 
     // Små vejrikoner: 0 sol, 1 sky, 2 regn, 3 sne.
     private function tegnVejrikon(dc as Dc, x as Number, y as Number, farve as Number) as Void {
-        var ikon = Data.vejrikon();
+        tegnVejrikonType(dc, Data.vejrikon(), x, y, farve);
+    }
+
+    private function tegnVejrikonType(dc as Dc, ikon as Number?, x as Number, y as Number, farve as Number) as Void {
         if (ikon == null) {
             return;
         }
@@ -377,6 +450,61 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
     }
 
+    // Små ikoner (ca. 12 x 12) i stedet for etiketter. Returnerer false, hvis typen ikke har et ikon.
+    private function tegnIkon(dc as Dc, type as Number, x as Number, y as Number, farve as Number) as Boolean {
+        if (type != 1 && type != 2 && type != 3 && type != 15 && type != 18 && type != 23) {
+            return false;
+        }
+        // Sort bund, så ikonet kan ses over lyse bjerge.
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x - 9, y - 8, 18, 16, 4);
+        dc.setColor(farve, Graphics.COLOR_TRANSPARENT);
+        if (type == 1) {
+            // Batteri med fyld efter niveau.
+            dc.drawRectangle(x - 7, y - 4, 13, 8);
+            dc.fillRectangle(x + 6, y - 2, 2, 4);
+            var b = System.getSystemStats().battery.toNumber();
+            dc.fillRectangle(x - 5, y - 2, (9 * b / 100) < 1 ? 1 : 9 * b / 100, 4);
+        } else if (type == 2) {
+            // Fod (to aftryk) og en ring, der fyldes mod dagens mål.
+            dc.fillEllipse(x - 2, y + 1, 2, 4);
+            dc.fillEllipse(x + 2, y - 2, 2, 4);
+            var p = Data.procent(2);
+            dc.setPenWidth(2);
+            dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+            dc.drawCircle(x, y, 8);
+            if (p != null && (p as Number) > 0) {
+                dc.setColor(farve, Graphics.COLOR_TRANSPARENT);
+                if ((p as Number) >= 100) {
+                    dc.drawCircle(x, y, 8);
+                    // Flueben: målet er nået.
+                    dc.drawLine(x + 5, y - 9, x + 8, y - 6);
+                    dc.drawLine(x + 8, y - 6, x + 13, y - 12);
+                } else {
+                    dc.drawArc(x, y, 8, Graphics.ARC_CLOCKWISE, 90, 90 - 360 * (p as Number) / 100);
+                }
+            }
+            dc.setPenWidth(1);
+        } else if (type == 3) {
+            // Flamme.
+            dc.fillPolygon([[x, y - 7], [x + 5, y + 1], [x + 3, y + 6], [x - 3, y + 6], [x - 5, y + 1], [x - 2, y - 2]]);
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y + 3, 2);
+        } else if (type == 15) {
+            // Bjerg.
+            dc.fillPolygon([[x - 8, y + 5], [x - 2, y - 5], [x + 1, y], [x + 3, y - 3], [x + 8, y + 5]]);
+        } else if (type == 18) {
+            // Hjerte.
+            dc.fillCircle(x - 3, y - 2, 3);
+            dc.fillCircle(x + 3, y - 2, 3);
+            dc.fillPolygon([[x - 6, y - 1], [x + 6, y - 1], [x, y + 6]]);
+        } else if (type == 23) {
+            // Lyn (Body Battery).
+            dc.fillPolygon([[x + 2, y - 7], [x - 5, y + 1], [x, y + 1], [x - 2, y + 7], [x + 5, y - 1], [x, y - 1]]);
+        }
+        return true;
+    }
+
     // Telefon forbundet og Forstyr ikke, på hver side af notifikationen.
     private function tegnStatusikoner(dc as Dc, cx as Number, y as Number) as Void {
         var s = System.getDeviceSettings();
@@ -385,6 +513,15 @@ class MaaneskinView extends WatchUi.WatchFace {
             var px = cx - 40;
             dc.drawRoundedRectangle(px - 3, y - 6, 7, 12, 2);
             dc.drawLine(px - 1, y + 3, px + 2, y + 3);
+        }
+        if (s.alarmCount > 0) {
+            // Lille vækkeur-klokke: der er en alarm sat.
+            var ax = cx + 58;
+            dc.drawArc(ax, y + 1, 5, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+            dc.drawLine(ax - 5, y + 1, ax - 5, y + 4);
+            dc.drawLine(ax + 5, y + 1, ax + 5, y + 4);
+            dc.drawLine(ax - 6, y + 4, ax + 7, y + 4);
+            dc.fillRectangle(ax - 1, y + 5, 3, 2);
         }
         if (s has :doNotDisturb && s.doNotDisturb) {
             var mx = cx + 40;
@@ -459,6 +596,10 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.drawText(x + 1, y, font, tekst, just);
         dc.drawText(x, y - 1, font, tekst, just);
         dc.drawText(x, y + 1, font, tekst, just);
+        dc.drawText(x - 1, y - 1, font, tekst, just);
+        dc.drawText(x + 1, y - 1, font, tekst, just);
+        dc.drawText(x - 1, y + 1, font, tekst, just);
+        dc.drawText(x + 1, y + 1, font, tekst, just);
         dc.setColor(farve, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, tekst, just);
     }
@@ -485,7 +626,18 @@ class MaaneskinView extends WatchUi.WatchFace {
         if (type == 8) {
             tegnVejrikon(dc, x - 26, y + 6, farve);
         }
-        if (et.length() > 0) {
+        if (type == 107) {
+            var fc = Data.imorgen();
+            if (fc != null) {
+                tegnVejrikonType(dc, Data.ikonFraKode(fc.condition as Number?), x - 30, y + 6, farve);
+            }
+        }
+        if (_ikoner && type != 8 && tegnIkon(dc, type, x, y - 11, farve)) {
+            tekstMedKant(dc, x, y + 7, Graphics.FONT_TINY, vaerdi, farve);
+            if (type == 16) {
+                tegnPil(dc, x + dc.getTextWidthInPixels(vaerdi, Graphics.FONT_TINY) / 2 + 7, y + 7, pil, farve);
+            }
+        } else if (et.length() > 0) {
             tekstMedKant(dc, x, y - 11, Graphics.FONT_XTINY, et, farve);
             tekstMedKant(dc, x, y + 7, Graphics.FONT_TINY, vaerdi, farve);
             if (type == 16) {
@@ -508,7 +660,7 @@ class MaaneskinView extends WatchUi.WatchFace {
         var start = venstre ? 210 : 330;
         var slut = venstre ? 150 : 30;
         dc.setPenWidth(5);
-        dc.setColor(0x000055, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
         if (venstre) {
             dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, start, slut);
         } else {
@@ -539,7 +691,9 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.setPenWidth(1);
         // Værdi og etiket inden for buen
         var x = venstre ? 30 : dc.getWidth() - 30;
-        tekstMedKant(dc, x, cy - 8, Graphics.FONT_XTINY, Data.etiket(type), farve);
+        if (!(_ikoner && tegnIkon(dc, type, x, cy - 9, farve))) {
+            tekstMedKant(dc, x, cy - 8, Graphics.FONT_XTINY, Data.etiket(type), farve);
+        }
         tekstMedKant(dc, x, cy + 8, Graphics.FONT_XTINY, Data.tekst(type), farve);
     }
 
@@ -610,6 +764,22 @@ class MaaneskinView extends WatchUi.WatchFace {
         // Dag: solstråler pulserer, fugle flyver, bækken glitrer.
         if (_dag) {
             tegnDagsliv(dc, f);
+        }
+
+        // Fuldmåne (±1 døgn): en ekstra lysstribe på søen under månen.
+        var fase = Data.maanefase();
+        if (!_dag && fase > 0.466 && fase < 0.534) {
+            for (var m = 0; m < 10; m++) {
+                var my = 206 + m * 3;
+                var bredde = 2 + ((f + m) % 4);
+                dc.setColor(m % 2 == 0 ? 0xFFFFAA : 0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(192 - bredde, my, 192 + bredde, my);
+            }
+        }
+
+        // Vejret styrer billedet: regn i søen, sne, tåge, og flere stjerner når det er klart.
+        if (_vejrBillede) {
+            tegnVejrEffekt(dc, f);
         }
 
         // Vinter (dec-feb): let snefald, mens uret er vågent.
@@ -726,6 +896,49 @@ class MaaneskinView extends WatchUi.WatchFace {
             var px = 160 - (40 * t).toNumber() + (k % 3) * 4;
             var py = 238 + (26 * t).toNumber();
             dc.fillRectangle(px, py, 2, 2);
+        }
+    }
+
+    private function tegnVejrEffekt(dc as Dc, f as Number) as Void {
+        var ikon = Data.vejrikon();
+        if (ikon == 2) {
+            // Regn: skrå streger og små ringe i søen.
+            dc.setColor(0x55AAFF, Graphics.COLOR_TRANSPARENT);
+            for (var i = 0; i < 22; i++) {
+                var x = (i * 41 + f * 2) % 280;
+                var y = (i * 29 + f * 9) % 280;
+                dc.drawLine(x, y, x - 2, y + 6);
+            }
+            dc.setColor(0xAAFFFF, Graphics.COLOR_TRANSPARENT);
+            for (var j = 0; j < 4; j++) {
+                var rx = 110 + ((j * 37 + f * 7) % 100);
+                var ry = 218 + (j * 5) % 18;
+                dc.drawEllipse(rx, ry, 2 + (f + j) % 4, 1);
+            }
+        } else if (ikon == 3 && !_vinter) {
+            // Sne (vintersneen tegner allerede, hvis den er slået til).
+            dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+            for (var k = 0; k < 24; k++) {
+                dc.fillRectangle((k * 53 + f) % 280, (k * 37 + f * 3) % 280, 2, 2);
+            }
+        } else if (Data.erTaage()) {
+            // Tåge: grå prikkede bånd, der glider hen over søen.
+            dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
+            for (var b = 0; b < 3; b++) {
+                var by = 200 + b * 12;
+                for (var x = (f * 2 + b * 7) % 6; x < 280; x += 6) {
+                    dc.drawPoint(x, by);
+                    dc.drawPoint(x + 3, by + 2);
+                }
+            }
+        } else if (ikon == 0 && !_dag) {
+            // Klar nat: ekstra stjerner blinker.
+            dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+            for (var st = 0; st < 8; st++) {
+                if ((f + st * 2) % 6 < 3) {
+                    dc.drawPoint(30 + (st * 31) % 220, 14 + (st * 17) % 50);
+                }
+            }
         }
     }
 

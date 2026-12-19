@@ -3,5 +3,8 @@
     <bitmap id="Baggrund" filename="baggrund.png" dithering="none"/>
     <bitmap id="BaggrundDag" filename="baggrund_dag.png" dithering="none"/>
     <bitmap id="BaggrundJul" filename="baggrund_jul.png" dithering="none"/>
+    <bitmap id="BaggrundSkumring" filename="baggrund_skumring.png" dithering="none"/>
+    <bitmap id="BaggrundEfteraar" filename="baggrund_efteraar.png" dithering="none"/>
+    <bitmap id="BaggrundForaar" filename="baggrund_foraar.png" dithering="none"/>
     <bitmap id="JulSlaede" filename="jul_slaede.png" dithering="none"/>
 </drawables>

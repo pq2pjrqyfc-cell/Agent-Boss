@@ -5,6 +5,30 @@
             <listEntry value="1">@Strings.Sprog1</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Profil" title="@Strings.ProfilTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Profil0</listEntry>
+            <listEntry value="1">@Strings.Profil1</listEntry>
+            <listEntry value="2">@Strings.Profil2</listEntry>
+            <listEntry value="3">@Strings.Profil3</listEntry>
+            <listEntry value="4">@Strings.Profil4</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Klokke" title="@Strings.KlokkeTitel">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Klokke0</listEntry>
+            <listEntry value="1">@Strings.Klokke1</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Ikoner" title="@Strings.IkonerTitel">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.SekLav" title="@Strings.SekLavTitel">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.VejrBillede" title="@Strings.VejrBilledeTitel">
+        <settingConfig type="boolean"/>
+    </setting>
     <setting propertyKey="@Properties.Jul" title="@Strings.JulTitel">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Jul0</listEntry>
@@ -53,6 +77,8 @@
             <listEntry value="1">@Strings.Tema1</listEntry>
             <listEntry value="2">@Strings.Tema2</listEntry>
             <listEntry value="3">@Strings.Tema3</listEntry>
+            <listEntry value="4">@Strings.Tema4</listEntry>
+            <listEntry value="5">@Strings.Tema5</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Nat" title="@Strings.NatTitel">
@@ -123,6 +149,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -173,6 +204,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -223,6 +259,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -273,6 +314,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -323,6 +369,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -373,6 +424,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -423,6 +479,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>
@@ -473,6 +534,11 @@
             <listEntry value="37">@Strings.D37</listEntry>
             <listEntry value="38">@Strings.D38</listEntry>
             <listEntry value="17">@Strings.D17</listEntry>
+            <listEntry value="106">@Strings.D106</listEntry>
+            <listEntry value="107">@Strings.D107</listEntry>
+            <listEntry value="108">@Strings.D108</listEntry>
+            <listEntry value="109">@Strings.D109</listEntry>
+            <listEntry value="110">@Strings.D110</listEntry>
             <listEntry value="100">@Strings.D100</listEntry>
             <listEntry value="101">@Strings.D101</listEntry>
             <listEntry value="102">@Strings.D102</listEntry>

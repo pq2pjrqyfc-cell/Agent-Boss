@@ -32,13 +32,13 @@ class MaaneskinDelegate extends WatchUi.WatchFaceDelegate {
         if (bedst < 0) {
             return false;
         }
-        var type = typer[bedst];
-        // Kun Garmins egne datatyper (under 100) har en side at åbne.
-        if (type <= 0 || type >= 100) {
+        // Kun Garmins egne datatyper har en side at åbne.
+        var gt = Data.garminType(typer[bedst]);
+        if (gt == null) {
             return false;
         }
         try {
-            Complications.exitTo(new Complications.Id(type as Complications.Type));
+            Complications.exitTo(new Complications.Id(gt as Complications.Type));
             return true;
         } catch (e) {
             return false;

@@ -13,7 +13,8 @@ import Toybox.UserProfile;
 import Toybox.Weather;
 
 // Alt om datafelter samlet ét sted. Datatype = Complications.Type-nummer (0 = tomt).
-// Egne typer: 100 højdekurve, 101 tid til solnedgang, 102 kompas, 103 ugenummer, 104 dato + uge, 105 måned + dag.
+// Egne typer: 100 højdekurve, 101 tid til solnedgang, 102 kompas, 103 ugenummer, 104 dato + uge, 105 måned + dag,
+// 106 næste aftale, 107 vejr i morgen, 108 træningsstatus, 109 løbstid 5 km, 110 løbstid 10 km.
 module Data {
 
     // Sprog på urskiven: 0 dansk, 1 engelsk.
@@ -68,6 +69,11 @@ module Data {
             case 101: return "SOL NED";
             case 102: return "KURS";
             case 103: return "UGE";
+            case 106: return "AFTALE";
+            case 107: return "I MORGEN";
+            case 108: return "TRÆNING";
+            case 109: return "5 KM";
+            case 110: return "10 KM";
             default: return "";
         }
     }
@@ -101,6 +107,11 @@ module Data {
             case 101: return "SUNSET";
             case 102: return "HDG";
             case 103: return "WEEK";
+            case 106: return "NEXT";
+            case 107: return "TOMORROW";
+            case 108: return "TRAINING";
+            case 109: return "5K";
+            case 110: return "10K";
             default: return "";
         }
     }
@@ -165,9 +176,34 @@ module Data {
                 return (am.steps as Number).format("%d");
             }
         }
+        if (type == 107) {
+            var fc = imorgen();
+            if (fc == null) {
+                return "--";
+            }
+            var hi = fc.highTemperature;
+            var lo = fc.lowTemperature;
+            if (hi == null || lo == null) {
+                return "--";
+            }
+            return (hi as Numeric).toNumber().format("%d") + "/" + (lo as Numeric).toNumber().format("%d") + "°";
+        }
         var v = komplikation(type);
         if (v == null) {
             return "--";
+        }
+        if (type == 106) {
+            // Næste aftale: kort, højst 10 tegn.
+            var t = v.toString().toUpper();
+            return t.length() > 10 ? t.substring(0, 10) : t;
+        }
+        if ((type == 109 || type == 110) && (v instanceof Number || v instanceof Float)) {
+            // Løbstid i sekunder → m:ss eller t:mm:ss.
+            var sek = (v as Numeric).toNumber();
+            if (sek >= 3600) {
+                return (sek / 3600).format("%d") + ":" + ((sek % 3600) / 60).format("%02d") + ":" + (sek % 60).format("%02d");
+            }
+            return (sek / 60).format("%d") + ":" + (sek % 60).format("%02d");
         }
         if (type == 13 || type == 14) {
             // Sekunder efter midnat → tt:mm
@@ -387,6 +423,18 @@ module Data {
         return (p - Math.floor(p)).toFloat();
     }
 
+    // Skumring eller daggry: inden for 45 minutter af solopgang eller solnedgang.
+    function erSkumring() as Boolean {
+        var a = solTider();
+        if (a == null) {
+            return false;
+        }
+        var nu = Time.now().value();
+        var op = (a as Array<Number>)[0];
+        var ned = (a as Array<Number>)[1];
+        return (nu - op).abs() < 2700 || (nu - ned).abs() < 2700;
+    }
+
     // Er det lyst nu? Mellem solopgang og solnedgang; uden vejrdata: kl. 7-17.
     function erDag() as Boolean {
         var a = solTider();
@@ -445,17 +493,17 @@ module Data {
         if (vejr == null || vejr.condition == null) {
             return null;
         }
+        return ikonFraKode(vejr.condition as Number);
+    }
+
+    // Tåge eller dis lige nu (vejrkode 8 tåge, 9 dis, 29 tåget, 33 røg osv.).
+    function erTaage() as Boolean {
+        var vejr = Weather.getCurrentConditions();
+        if (vejr == null || vejr.condition == null) {
+            return false;
+        }
         var c = vejr.condition as Number;
-        if (c == 0 || c == 22 || c == 23 || c == 40) {
-            return 0;
-        }
-        if (c == 4 || c == 7 || c == 16 || c == 17 || c == 18 || c == 19 || c == 21 || (c >= 43 && c <= 51)) {
-            return 3;
-        }
-        if (c == 3 || c == 6 || c == 10 || c == 11 || c == 12 || c == 13 || c == 14 || c == 15 || (c >= 24 && c <= 28) || c == 31) {
-            return 2;
-        }
-        return 1;
+        return c == 8 || c == 9 || c == 29 || c == 30 || c == 33 || c == 35 || c == 39;
     }
 
     // Lufttrykkets retning de sidste 3 timer: 1 stiger, -1 falder (mere end 1 hPa), -2 falder over 3 hPa, 0 ellers.
@@ -487,12 +535,60 @@ module Data {
         return 0;
     }
 
+    // Vejrudsigten for i morgen, eller null.
+    function imorgen() as Weather.DailyForecast? {
+        if (!(Weather has :getDailyForecast)) {
+            return null;
+        }
+        var d = Weather.getDailyForecast();
+        if (d == null || d.size() < 2) {
+            return null;
+        }
+        return d[1];
+    }
+
+    // Vejrikon (0 sol, 1 sky, 2 regn, 3 sne) for en vejrkode.
+    function ikonFraKode(c as Number?) as Number? {
+        if (c == null) {
+            return null;
+        }
+        var k = c as Number;
+        if (k == 0 || k == 22 || k == 23 || k == 40) {
+            return 0;
+        }
+        if (k == 4 || k == 7 || k == 16 || k == 17 || k == 18 || k == 19 || k == 21 || (k >= 43 && k <= 51)) {
+            return 3;
+        }
+        if (k == 3 || k == 6 || k == 10 || k == 11 || k == 12 || k == 13 || k == 14 || k == 15 || (k >= 24 && k <= 28) || k == 31) {
+            return 2;
+        }
+        return 1;
+    }
+
+    // Garmins egen datatype for et felt (egne typer 106-110 peger på Garmins nyere typer).
+    function garminType(type as Number) as Complications.Type? {
+        switch (type) {
+            case 106: return Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
+            case 108: return Complications.COMPLICATION_TYPE_TRAINING_STATUS;
+            case 109: return Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K;
+            case 110: return Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K;
+        }
+        if (type > 0 && type < 100) {
+            return type as Complications.Type;
+        }
+        return null;
+    }
+
     function komplikation(type as Number) as Object? {
         if (!(Toybox has :Complications)) {
             return null;
         }
+        var gt = garminType(type);
+        if (gt == null) {
+            return null;
+        }
         try {
-            var c = Complications.getComplication(new Complications.Id(type as Complications.Type));
+            var c = Complications.getComplication(new Complications.Id(gt as Complications.Type));
             return c.value;
         } catch (e) {
             return null;

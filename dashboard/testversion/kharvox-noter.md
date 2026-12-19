@@ -1,0 +1,6 @@
+# sb-kharvox noter
+Filer: foer.html (original), efter.html (ændret, TEST=true), kharvox.glb. Hjælpere: t1.js (flow + skærmbilleder), t2.js (animation/morphs), parts/ (indsatte stykker).
+Publicering: index.html (=efter.html uden test) + kharvox.glb. Declare capabilities: sample, tts, dictation (+ notifications som nu).
+Bygget: sidemenu-boks (3D, loader %, knap), tale-panel i #insp (samme canvas flyttes), sample-chat (10 beskeder, default, cache false), tts rounded/en med stemmeknap (localStorage kx-voice), mikrofon via micClick, lip-sync (bogstav->morph, ~14 tegn/s, resync med onPosition), talk_gestures, humør (bekymret ved ulæste fejl, glad ved glade svar), blink 3-6 s, auto-gestus 20-40 s, reduced-motion, pause af loop (skjult fane / ude af syne), mobil: ingen GLB, knap i fanebar, panel med fallback + "Vis 3D (14 MB)".
+Test: GLB hentet, idle, klik->wave->idle, panel, svar+tale, morphs ændrer sig (AA/E/U/L/jawOpen), mic->tekst->send, 0 pageerrors. dashboard-test: foer==efter (kun CDN ERR_TUNNEL pga. ingen three i den test).
+Begrænsninger: kun testet med stub (ikke rigtig sample/tts); lip-sync er tidsestimat, ikke ægte fonemer; swiftshader giver ikke ydelsestal; 14 MB GLB; Safari/Firefox har tts=null -> kun tekst + stum mundanimation; skærmbilleder: side-1280.png, panel-1280.png, panel-390.png.

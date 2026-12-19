@@ -3,4 +3,5 @@
     <bitmap id="Baggrund" filename="baggrund.png" dithering="none"/>
     <bitmap id="BaggrundDag" filename="baggrund_dag.png" dithering="none"/>
     <bitmap id="BaggrundJul" filename="baggrund_jul.png" dithering="none"/>
+    <bitmap id="JulSlaede" filename="jul_slaede.png" dithering="none"/>
 </drawables>

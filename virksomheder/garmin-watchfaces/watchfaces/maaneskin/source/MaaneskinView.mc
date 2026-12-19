@@ -639,12 +639,31 @@ class MaaneskinView extends WatchUi.WatchFace {
         }
     }
 
-    // Julebilledet: sne falder, lygten og hyttens vinduer blafrer, nordlyset funkler.
+    // Julebilledet: julemandens kane flyver, nordlyset bølger, vandet glitrer,
+    // lygten og hyttens vinduer blafrer, og sneen falder.
+    private var _slaede as BitmapResource? = null;
+
     private function tegnJul(dc as Dc) as Void {
-        if (!(_vaagen && _bevaegelse)) {
+        var f = _vaagen && _bevaegelse ? _frame : 0;
+        var levende = _vaagen && _bevaegelse;
+
+        if (levende) {
+            tegnNordlys(dc, f);
+            tegnJuleVand(dc, f);
+        }
+
+        // Kanen: står stille på sin plads, når uret sover. Når det er vågent,
+        // flyver den ud til højre og kommer ind fra venstre (90 billeder = én runde).
+        if (_slaede == null) {
+            _slaede = WatchUi.loadResource(Rez.Drawables.JulSlaede) as BitmapResource;
+        }
+        var kx = -112 + ((f * 4 + 208) % 360);
+        var ky = 14 + ((96 - kx) * 35) / 100;
+        dc.drawBitmap(kx, ky, _slaede as BitmapResource);
+
+        if (!levende) {
             return;
         }
-        var f = _frame;
         // Lygten (ca. 48, 199) og hyttens vinduer blafrer.
         dc.setColor(f % 4 < 2 ? 0xFFFF55 : 0xFFAA00, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(46, 196, 4, 6);
@@ -652,20 +671,61 @@ class MaaneskinView extends WatchUi.WatchFace {
         dc.fillRectangle(214, 196, 3, 3);
         dc.setColor((f + 2) % 6 < 3 ? 0xFFAA00 : 0xFFFF55, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(236, 196, 3, 3);
-        // Nordlyset funkler: små grønne og hvide prikker, der skifter plads.
-        for (var a = 0; a < 6; a++) {
-            var ax = 60 + ((a * 41 + f * 3) % 160);
-            var ay = 30 + ((a * 13 + f) % 30);
-            dc.setColor(a % 2 == 0 ? 0x55FFAA : 0xAAFFFF, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(ax, ay, 2, 1);
-        }
-        // Sne: flere og større fnug end vintersneen, med lidt vind.
+
+        // Sne: mange fnug i forskellige størrelser, der daler med lidt vind.
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
-        for (var k = 0; k < 26; k++) {
-            var sx = (k * 47 + f * (k % 2 == 0 ? 1 : -1) + 280) % 280;
-            var sy = (k * 31 + f * (2 + k % 3)) % 280;
+        for (var k = 0; k < 40; k++) {
+            var fart = 2 + k % 3;
+            var sx = (k * 47 + (f / 2) * (k % 2 == 0 ? 1 : -1) + 280) % 280;
+            var sy = (k * 31 + f * fart) % 280;
             var st = k % 4 == 0 ? 3 : 2;
             dc.fillRectangle(sx, sy, st, st);
+        }
+    }
+
+    // Nordlysets nederste kant i billedet (ca.): venstre bue op mod (60,30), bred bånd ved y 58, højre top ved (220,40).
+    private function nordlysTop(x as Number) as Number {
+        if (x < 100) {
+            return 30 + (x < 60 ? 0 : (x - 60) / 4);
+        }
+        if (x < 215) {
+            return 56;
+        }
+        return 40;
+    }
+
+    // Nordlyset bølger: lodrette lysstriber, der glider sidelæns og skifter længde.
+    private function tegnNordlys(dc as Dc, f as Number) as Void {
+        for (var i = 0; i < 14; i++) {
+            var x = 50 + ((i * 23 + f * 2) % 190);
+            var top = nordlysTop(x);
+            var laengde = 6 + ((f + i * 5) % 12);
+            dc.setColor(i % 3 == 0 ? 0xAAFFAA : (i % 3 == 1 ? 0x55FFAA : 0x00FF55), Graphics.COLOR_TRANSPARENT);
+            // Prikket stribe (hver anden pixel), så den glimter i stedet for at stå skarpt.
+            for (var py = top + (f + i) % 2; py < top + laengde; py += 2) {
+                dc.drawPoint(x, py);
+            }
+            if (i % 4 == 0) {
+                dc.setColor(0xAA55FF, Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(x + 1, top - 4, x + 1, top);
+            }
+        }
+    }
+
+    // Søen og bækken: lysstriber på søen (varme ved hytten) og prikker, der løber ned ad bækken.
+    private function tegnJuleVand(dc as Dc, f as Number) as Void {
+        for (var j = 0; j < 9; j++) {
+            var x = 70 + ((j * 29 + f * 3) % 130);
+            var y = 168 + ((j * 7 + f / 2) % 20);
+            dc.setColor(x > 160 ? 0xFFAA55 : (j % 2 == 0 ? 0xAAFFFF : 0x55AAFF), Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(x, y, x + 5 + (j % 3) * 3, y);
+        }
+        dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+        for (var k = 0; k < 7; k++) {
+            var t = ((f * 3 + k * 15) % 100) / 100.0;
+            var px = 160 - (40 * t).toNumber() + (k % 3) * 4;
+            var py = 238 + (26 * t).toNumber();
+            dc.fillRectangle(px, py, 2, 2);
         }
     }
 
